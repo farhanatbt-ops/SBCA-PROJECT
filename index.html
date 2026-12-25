@@ -8,8 +8,6 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Public+Sans:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#F1F3F8;--sf:#FFFFFF;--ink:#17203D;--mu:#59637D;--ln:#DCE1EC;--pos:#0F7F69;--neu:#8791A6;--neg:#C2305A;--ac:#2A3DD3;--acs:#E6E9FB;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111628;--sf:#1A2038;--ink:#E9ECF8;--mu:#9BA4BE;--ln:#2C3454;--pos:#3FC6A5;--neu:#7F89A3;--neg:#F26C93;--ac:#93A1FF;--acs:#262E55;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#111628;--sf:#1A2038;--ink:#E9ECF8;--mu:#9BA4BE;--ln:#2C3454;--pos:#3FC6A5;--neu:#7F89A3;--neg:#F26C93;--ac:#93A1FF;--acs:#262E55;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -61,33 +59,51 @@ textarea{width:100%;min-height:96px;resize:vertical;background:var(--bg);border:
 .go{font:inherit;background:var(--ac);color:var(--sf);border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer;margin-top:10px}
 footer{color:var(--mu);font-size:13px;margin-top:28px}
 @media (max-width:760px){.kp{grid-template-columns:1fr 1fr;gap:18px 0}.kp>div:nth-child(3){border:0;padding-left:0}.g2{display:block}.row{grid-template-columns:104px 1fr 80px}.src{text-align:left}}
+.hd{background:#17203D;color:#fff;border-radius:12px;padding:20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd h1{font-size:clamp(24px,4vw,32px);line-height:1.15}.hd p{margin:4px 0 0;color:#C5CBE0;font-size:13px}
+.hd .seg{flex-wrap:wrap}.src{margin-top:10px}
+.kp{grid-template-columns:repeat(5,1fr);gap:12px;margin-top:8px}
+.kp>div,.kp>div:first-child,.kp>div:nth-child(3){background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:14px}
+.kp>div.net{background:#0F7F69;border-color:#0F7F69;color:#fff}.kp>div.net span{color:#fff}
+.kp span{display:block}
+.g3{display:grid;grid-template-columns:2fr 1fr;gap:0 20px}.g3>.pn{min-width:0}
+.dn{max-width:220px;margin:0 auto}.dn text.big{fill:var(--ink);font-size:30px;font-weight:700}
+.ex{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:14px}
+@media (max-width:760px){.kp{grid-template-columns:1fr 1fr;gap:10px}.kp>div.net{grid-column:1/-1}.g3{display:block}}
+:root{--bg:#F4F7FF;--sf:#FFF;--ink:#14213D;--mu:#56617F;--ln:#E1E7F5;--pos:#00A878;--neu:#A7B1C9;--neg:#F0436B;--ac:#4F46E5;--acs:#ECEBFD}
+.hd{background:linear-gradient(120deg,#4F46E5,#0891B2);border-radius:18px;padding:26px}.hd p{color:#fff}
+.hd .seg{background:#fff;border:0;border-radius:10px}.hd .seg button[aria-pressed="true"]{background:#14213D;color:#fff}
+.pn{border-radius:16px;box-shadow:0 6px 20px rgba(79,70,229,.07)}
+.kp>div,.kp>div:first-child,.kp>div:nth-child(3){border-radius:16px;border-top:5px solid var(--c,#4F46E5)}
+.kp>div:nth-child(2){--c:#00A878}.kp>div:nth-child(3){--c:#F0436B}.kp>div:nth-child(4){--c:#F59E0B}
+.kp>div b{color:var(--c,#4F46E5)}
+.kp>div.net{background:linear-gradient(135deg,#047857,#0F766E);border:0}.kp>div.net b{color:#fff}
+.pn h2{color:#312E81}
 </style>
 </head>
 <body>
 <div class="w">
-<header>
- <div>
-  <h1>SBCSA</h1>
-  <p class="sub"><strong>S</strong>trategi <strong>B</strong>rand <strong>C</strong>ommunication <strong>S</strong>entimen <strong>A</strong>nalisis: persepsi publik terhadap Kopi Kenangan, Roti O, Wardah, dan EksportBag di TikTok, dari data hasil scraping Apify.</p>
- </div>
+<header class="hd">
+ <div><h1>Analisis Sentimen Brand</h1><p>SBCSA (Strategi Brand Communication Sentimen Analisis), data caption video TikTok</p></div>
  <div style="display:flex;flex-wrap:wrap;gap:10px"><div class="seg" id="bd" role="group" aria-label="Brand"><button data-b="Kopi Kenangan" aria-pressed="true">Kopi Kenangan</button><button data-b="Roti O">Roti O</button><button data-b="Wardah">Wardah</button><button data-b="EksportBag">EksportBag</button></div><div class="seg" id="pd" role="group" aria-label="Periode">
-  <button data-p="7">7 hari</button><button data-p="30" aria-pressed="true">30 hari</button><button data-p="90">90 hari</button>
+  <button data-p="7">7 hari</button><button data-p="30">30 hari</button><button data-p="90">90 hari</button><button data-p="0" aria-pressed="true">Seluruh periode</button>
  </div></div>
 </header>
-<p class="src" style="margin-top:12px">Data per 19 Des 2026, <span id="n"></span></p>
+<p class="src">Data per 19 Des 2026, <span id="n"></span></p>
 
-<section class="pn" aria-label="Ringkasan">
- <div class="kp" id="kp"></div>
- <div class="bar" id="cb"></div>
- <div class="lg"><span><u style="background:var(--pos)"></u>Positif</span><span><u style="background:var(--neu)"></u>Netral</span><span><u style="background:var(--neg)"></u>Negatif</span></div>
-</section>
+<div class="kp" id="kp"></div>
 
-<section class="pn">
- <h2>Sentimen konten dari waktu ke waktu</h2>
- <p class="hint" id="th"></p>
- <div class="tip" id="tip" aria-live="polite">Arahkan kursor ke grafik untuk melihat detail.</div>
- <svg id="tr" viewBox="0 0 720 230" role="img" aria-label="Grafik jumlah konten per sentimen"></svg>
-</section>
+<section class="pn"><h2>Kesimpulan</h2><p id="ks" style="margin:8px 0 0"></p></section>
+
+<div class="g3">
+ <section class="pn"><h2>Tren sentimen bulanan</h2><p class="hint">Jumlah konten (batang) dan net sentiment (garis). Garis hanya digambar bila sebulan ada minimal 5 konten.</p>
+  <div class="tip" id="tip" aria-live="polite">Sentuh grafik untuk melihat detail.</div>
+  <svg id="tr" viewBox="0 0 480 250" role="img" aria-label="Grafik tren sentimen bulanan"></svg></section>
+ <section class="pn"><h2>Komposisi sentimen</h2><p class="hint">Bagian dari seluruh konten pada periode terpilih.</p>
+  <svg class="dn" id="dn" viewBox="0 0 200 200" role="img" aria-label="Donut komposisi sentimen"></svg><div class="lg" id="lg"></div></section>
+</div>
+
+<section class="pn"><h2>Performa konten</h2><div class="ex" id="ex"></div></section>
 
 <div class="g2">
  <section class="pn"><h2>Sentimen per aspek</h2><p class="hint">Topik yang dibicarakan dan arah sentimennya (kiri negatif, kanan positif).</p><div id="as"></div></section>
@@ -348,14 +364,21 @@ function cls(t){const w=t.toLowerCase().replace(/[^a-z0-9\s]/g," ").split(/\s+/)
 const P=D.map(r=>{const c=cls(r[1]),l=r[1].toLowerCase();return{b:r[7],d:new Date(r[0]+"T12:00:00"),t:r[1],l:r[2],c:r[3],sh:r[4],v:r[5],ad:r[6],k:c.s>0?"positif":c.s<0?"negatif":"netral",h:c.h,a:Object.keys(AS).filter(a=>AS[a].some(x=>l.includes(x)))}});
 const col=k=>"var(--"+(k=="positif"?"pos":k=="negatif"?"neg":"neu")+")",cnt=(a,k)=>a.filter(x=>x.k==k).length;
 const sm=a=>a.reduce((o,x)=>({l:o.l+x.l,c:o.c+x.c,sh:o.sh+x.sh,v:o.v+x.v}),{l:0,c:0,sh:0,v:0});
-let per=30,flt="all",br="Kopi Kenangan";
+let per=Infinity,flt="all",br="Kopi Kenangan";
 function render(){
  const a=P.filter(p=>p.b==br&&E0-p.d<per*DAY),n=a.length,t=sm(a),pos=cnt(a,"positif"),neu=cnt(a,"netral"),neg=cnt(a,"negatif");
  $("#n").textContent=br+": "+SETS[br].length+" konten dimuat dari "+SRC[br];
- if(!n){$("#kp").innerHTML="<p class='hint'>Tidak ada konten pada periode ini.</p>";["#cb","#tr","#as","#tp","#kw","#rc","#fd"].forEach(i=>$(i).innerHTML="");return}
- const K=[["Net sentiment",sg((pos-neg)/n),"positif dikurangi negatif, dari "+n+" konten"],["Total tayangan",fm(t.v),"median "+fm(med(a.map(x=>x.v)))+" per konten"],["Engagement rate",pc((t.l+t.c+t.sh)/t.v),fm(t.l)+" suka, "+fm(t.c)+" komentar, "+fm(t.sh)+" bagikan"],["Konten iklan",pc(a.filter(x=>x.ad).length/n),a.filter(x=>x.ad).length+" dari "+n+" konten"]];
- $("#kp").innerHTML=K.map(k=>`<div><span>${k[0]}</span><b>${k[1]}</b><span>${k[2]}</span></div>`).join("");
- $("#cb").innerHTML=[["pos",pos],["neu",neu],["neg",neg]].map(x=>`<i style="width:${x[1]/n*100}%;background:var(--${x[0]})" title="${x[1]} konten"></i>`).join("");
+ if(!n){$("#kp").innerHTML="<p class='hint'>Tidak ada konten pada periode ini.</p>";["#ks","#dn","#lg","#ex","#tr","#as","#tp","#kw","#rc","#fd"].forEach(i=>$(i).innerHTML="");return}
+ const all=P.filter(p=>p.b==br),win=per===Infinity?90:per,age=p=>(E0-p.d)/DAY;
+ const cur=all.filter(p=>age(p)<win),old=all.filter(p=>age(p)>=win&&age(p)<2*win);
+ const M=[x=>x.length,x=>cnt(x,"positif")/x.length*100,x=>cnt(x,"negatif")/x.length*100,x=>sm(x).l,x=>(cnt(x,"positif")-cnt(x,"negatif"))/x.length*100];
+ const cmp=i=>{if(old.length<5||!cur.length)return "Pembanding "+win+" hari sebelumnya terlalu sedikit ("+old.length+" konten)";const d=M[i](cur)-M[i](old),v=i==3?fm(Math.abs(d)):Math.round(Math.abs(d));return (d>0?"Naik ":d<0?"Turun ":"Tetap ")+v+(i==1||i==2?" poin":"")+" ("+win+" hari vs "+win+" hari sebelumnya)"};
+ const K=[["Mention",n],["Positif",Math.round(pos/n*100)+"%"],["Negatif",Math.round(neg/n*100)+"%"],["Total like",t.l.toLocaleString("id-ID")],["Net sentiment score",sg((pos-neg)/n)]];
+ $("#kp").innerHTML=K.map((k,i)=>`<div class="${i==4?"net":""}"><span>${k[0]}</span><b>${k[1]}</b><span>${cmp(i)}</span></div>`).join("");
+ const S=[["pos","Positif",pos],["neu","Netral",neu],["neg","Negatif",neg]];let off=25;
+ $("#dn").innerHTML=S.map(([c,l,v])=>{const q=v/n*100,o=`<circle cx="100" cy="100" r="75" fill="none" stroke="var(--${c})" stroke-width="28" pathLength="100" stroke-dasharray="${q} ${100-q}" stroke-dashoffset="${off}"/>`;off-=q;return o}).join("")+`<text class="big" x="100" y="108" text-anchor="middle" style="font-size:30px">${sg((pos-neg)/n)}</text>`;
+ $("#lg").innerHTML=S.map(([c,l,v])=>`<span><u style="background:var(--${c})"></u>${l} ${Math.round(v/n*100)}% (${v})</span>`).join("");
+ $("#ex").innerHTML=`<span>Total tayangan <b>${fm(t.v)}</b></span><span>Median tayangan <b>${fm(med(a.map(x=>x.v)))}</b></span><span>Engagement rate <b>${pc((t.l+t.c+t.sh)/t.v)}</b></span><span>Konten iklan <b>${pc(a.filter(x=>x.ad).length/n)}</b></span>`;
  trend(a);
  const bar=v=>{const w=Math.min(Math.abs(v),1)*50;return `<i style="${v>=0?"left:50%":"right:50%"};width:${w}%;background:var(--${v>=0?"pos":"neg"})"></i>`};
  const ass=Object.keys(AS).map(k=>{const b=a.filter(x=>x.a.includes(k));return{k,n:b.length,v:b.length?(cnt(b,"positif")-cnt(b,"negatif"))/b.length:0}}).sort((x,y)=>y.n-x.n);
@@ -364,18 +387,24 @@ function render(){
  $("#tp").innerHTML=tp.map(x=>`<div class="m"><span class="pill" style="color:${col(x.k)}">${x.k}</span>${x.ad?'<span class="tag">Iklan</span>':""}<strong>${fm(x.v)} tayangan</strong><div class="trk" style="margin:6px 0"><i style="left:0;width:${x.v/mx*100}%;background:var(--ac)"></i></div><small>${esc(x.t.slice(0,90))}${x.t.length>90?"…":""}</small></div>`).join("");
  const kc={};a.forEach(x=>x.h.forEach(h=>{const k=h[0]+"|"+h[1];kc[k]=(kc[k]||0)+1}));const kl=Object.entries(kc).sort((x,y)=>y[1]-x[1]),km=kl[0]?kl[0][1]:1;
  $("#kw").innerHTML=kl.length?kl.map(([k,c])=>{const[w,s]=k.split("|");return `<span class="chip" style="font-size:${13+c/km*15}px;color:var(--${s>0?"pos":"neg"})" title="${c} kali">${w}</span>`}).join(""):"<p class='hint'>Belum ada kata bermuatan sentimen.</p>";
+ const top=ass[0];
+ $("#ks").textContent=`${br}: dari ${n} konten, ${Math.round(pos/n*100)}% positif, ${Math.round(neu/n*100)}% netral, dan ${Math.round(neg/n*100)}% negatif. ${top&&top.n?`Topik yang paling sering muncul adalah ${top.k.toLowerCase()} (${top.n} konten). `:""}${neu/n>.5?"Sebagian besar caption bernada netral, jadi saran komunikasinya: ajak kreator dan pelanggan menceritakan pengalaman nyata.":pos>=neg?"Saran komunikasinya: pertahankan pesan yang sudah disukai dan jadikan materi kampanye.":"Saran komunikasinya: tanggapi keluhan utama lebih dulu."} Catatan: hasil ini dibaca dari caption, bukan komentar penonton.`;
  recs(a,ass,pos,neg,n,t);feed(a);
 }
 function trend(a){
- const w7=per==90,N=w7?13:per,B=Array.from({length:N},()=>[0,0,0]);
- a.forEach(p=>{const o=Math.round((E0-p.d)/DAY),i=N-1-(w7?Math.floor(o/7):o);if(i>=0)B[i][p.k=="positif"?0:p.k=="netral"?1:2]++});
- const W=720,H=230,L=26,T=8,Bt=26,mx=Math.max(1,...B.map(b=>b[0]+b[1]+b[2])),bw=(W-L)/N,Y=v=>T+(H-T-Bt)*(1-v/mx);
- let g="";for(let i=0;i<=3;i++){const v=Math.round(mx*i/3);g+=`<line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--ln)"/><text x="${L-5}" y="${Y(v)+4}" text-anchor="end">${v}</text>`}
- B.forEach((b,i)=>{let y=H-Bt;[["pos",b[0]],["neu",b[1]],["neg",b[2]]].forEach(([c,v])=>{if(!v)return;const h=(H-T-Bt)*v/mx;y-=h;g+=`<rect x="${L+i*bw+2}" y="${y}" width="${Math.max(1,bw-4)}" height="${h}" fill="var(--${c})"/>`})});
- const lab=i=>{const d=new Date(E0-(N-1-i)*(w7?7:1)*DAY);return dt(d)};
- [0,N>>1,N-1].forEach((i,j)=>g+=`<text x="${L+i*bw+bw/2}" y="${H-6}" text-anchor="${j==0?"start":j==2?"end":"middle"}">${lab(i)}</text>`);
- const s=$("#tr");s.innerHTML=g;$("#th").textContent="Jumlah konten per "+(w7?"minggu":"hari")+", ditumpuk menurut sentimen.";
- s.onpointermove=s.onpointerdown=e=>{const q=s.getBoundingClientRect(),i=Math.max(0,Math.min(N-1,Math.floor(((e.clientX-q.left)/q.width*W-L)/bw))),b=B[i];$("#tip").textContent=(w7?"Mulai ":"")+lab(i)+": "+(b[0]+b[1]+b[2])+" konten ("+b[0]+" positif, "+b[1]+" netral, "+b[2]+" negatif)"};
+ const key=d=>d.getFullYear()*12+d.getMonth(),ks=a.map(p=>key(p.d)),lo=Math.min(...ks),N=Math.max(...ks)-lo+1;
+ const B=Array.from({length:N},()=>[0,0,0]);
+ a.forEach(p=>B[key(p.d)-lo][p.k=="positif"?0:p.k=="netral"?1:2]++);
+ const W=480,H=250,L=28,R=34,T=10,h0=H-T-26,sum=b=>b[0]+b[1]+b[2],mx=Math.max(1,...B.map(sum)),bw=(W-L-R)/N;
+ const Y=v=>T+h0*(1-v/mx),Z=v=>T+h0*(1-(v+100)/200),X=i=>L+i*bw+bw/2;
+ const lab=i=>new Date(Math.floor((lo+i)/12),(lo+i)%12,1).toLocaleDateString("id-ID",{month:"short",year:"2-digit"});
+ let g="";[0,.5,1].forEach(f=>{const y=Y(mx*f);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--ln)"/><text x="${L-5}" y="${y+4}" text-anchor="end">${Math.round(mx*f)}</text><text x="${W-R+5}" y="${y+4}">${f*200-100}</text>`});
+ const pts=[];
+ B.forEach((b,i)=>{let y=T+h0;const w=Math.min(36,bw*.7);["pos","neu","neg"].forEach((c,j)=>{const h=h0*b[j]/mx;y-=h;if(h)g+=`<rect x="${X(i)-w/2}" y="${y}" width="${w}" height="${h}" fill="var(--${c})"/>`});
+  if(sum(b)>=5)pts.push([X(i),Z((b[0]-b[2])/sum(b)*100)]);g+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${lab(i)}</text>`});
+ g+=`<polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${pts.join(" ")}"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--ink)"/>`).join("");
+ const s=$("#tr");s.innerHTML=g;
+ s.onpointermove=s.onpointerdown=e=>{const q=s.getBoundingClientRect(),i=Math.max(0,Math.min(N-1,Math.floor(((e.clientX-q.left)/q.width*W-L)/bw))),b=B[i];$("#tip").textContent=lab(i)+": "+sum(b)+" konten ("+b[0]+" positif, "+b[1]+" netral, "+b[2]+" negatif)"};
 }
 function recs(a,ass,pos,neg,n,t){
  const R=[],ad=a.filter(x=>x.ad),og=a.filter(x=>!x.ad),vc=a.filter(x=>x.t.toLowerCase().includes("voucher")),top3=[...a].sort((x,y)=>y.v-x.v).slice(0,3),sh=sm(top3).v/t.v;
@@ -401,7 +430,7 @@ function analyze(){
  $("#ar").innerHTML=`<span class="pill" style="color:${col(k)}">${k}</span> keyakinan ${cf}%${ap.length?", aspek: "+ap.join(", ").toLowerCase():""}<p style="margin:8px 0">${h.length?h.map(x=>`<span class="chip" style="color:var(--${x[1]>0?"pos":"neg"})">${esc(x[0])}</span>`).join(", "):"Tidak ada kata bermuatan sentimen yang dikenali."}</p><p class="hint" style="margin:0">${sa}</p>`;
 }
 function seg(id,key,fn){document.querySelectorAll(id+" button").forEach(x=>x.onclick=()=>{document.querySelectorAll(id+" button").forEach(y=>y.setAttribute("aria-pressed",y==x));fn(x.dataset[key]);render()})}
-seg("#pd","p",v=>per=+v);seg("#bd","b",v=>br=v);seg("#ff","f",v=>flt=v);$("#gb").onclick=analyze;
+seg("#pd","p",v=>per=+v||Infinity);seg("#bd","b",v=>br=v);seg("#ff","f",v=>flt=v);$("#gb").onclick=analyze;
 render();analyze();
 </script>
 </body>
