@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SBCSA – Strategi Brand Communication Sentimen Analisis</title>
+<meta name="claude:search" content="Dashboard analisis sentimen brand (Kopi Kenangan, Roti O, Wardah, EksportBag) berbahasa Indonesia, memakai data TikTok hasil scraping Apify. Menampilkan jumlah konten, jangkauan, engagement, sentimen per hari, aspek, konten teratas, rekomendasi strategi komunikasi, dan alat uji teks. Mirip dashboard social listening.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F1F3F8;--sf:#FFFFFF;--ink:#17203D;--mu:#59637D;--ln:#DCE1EC;--pos:#0F7F69;--neu:#8791A6;--neg:#C2305A;--ac:#2A3DD3;--acs:#E6E9FB;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111628;--sf:#1A2038;--ink:#E9ECF8;--mu:#9BA4BE;--ln:#2C3454;--pos:#3FC6A5;--neu:#7F89A3;--neg:#F26C93;--ac:#93A1FF;--acs:#262E55;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111628;--sf:#1A2038;--ink:#E9ECF8;--mu:#9BA4BE;--ln:#2C3454;--pos:#3FC6A5;--neu:#7F89A3;--neg:#F26C93;--ac:#93A1FF;--acs:#262E55;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2{font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+.w{max-width:1120px;margin:0 auto;padding:28px 20px 56px}
+header{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between;padding-bottom:22px;border-bottom:2px solid var(--ink)}
+h1{font-size:clamp(44px,8vw,76px);line-height:.9;font-weight:800}
+.sub{color:var(--mu);margin:8px 0 0;max-width:50ch}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:8px;overflow:hidden;background:var(--sf)}
+.seg button{font:inherit;color:var(--ink);border:0;background:none;padding:8px 13px;cursor:pointer;border-right:1px solid var(--ln)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.src{color:var(--mu);font-size:13px;margin:0 0 8px;text-align:right}
+.pn{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:20px;margin-top:20px}
+.pn h2{font-size:20px;font-weight:700}
+.hint{color:var(--mu);font-size:13px;margin:2px 0 14px}
+.kp{display:grid;grid-template-columns:repeat(4,1fr)}
+.kp>div{padding:0 18px;border-left:1px solid var(--ln)}
+.kp>div:first-child{padding-left:0;border:0}
+.kp b{display:block;font:800 clamp(28px,4vw,40px)/1.1 "Bricolage Grotesque",system-ui,sans-serif}
+.kp span{color:var(--mu);font-size:13px}
+.bar{display:flex;height:14px;border-radius:3px;overflow:hidden;margin-top:20px;gap:2px}
+.bar i{display:block}
+.lg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mu);margin-top:8px}
+.lg u{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.g2>.pn{min-width:0}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--mu);font:11px "Public Sans",system-ui,sans-serif}
+.tip{min-height:22px;font-size:13px;color:var(--mu)}
+.row{display:grid;grid-template-columns:132px 1fr 92px;gap:10px;align-items:center;padding:7px 0;font-size:14px;border-top:1px solid var(--ln)}
+.row:first-of-type{border-top:0}
+.trk{position:relative;height:10px;background:var(--bg);border-radius:3px}
+.trk i{position:absolute;top:0;height:100%}
+.trk.c:after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mu)}
+.row em{font-style:normal;font-weight:600;text-align:right;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline}
+.chip{font-weight:600}
+.rec{border-left:4px solid var(--ac);padding:2px 0 2px 14px;margin:0 0 14px}
+.rec strong{font:700 15px "Bricolage Grotesque",system-ui,sans-serif}
+.rec p{margin:2px 0 0;color:var(--mu)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--acs);color:var(--ac);margin-right:8px}
+.m{padding:12px 0;border-top:1px solid var(--ln)}
+.m:first-child{border-top:0}
+.m small{color:var(--mu);display:block}
+.pill{font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid currentColor;margin-right:6px}
+textarea{width:100%;min-height:96px;resize:vertical;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:10px;font:inherit;color:var(--ink)}
+.go{font:inherit;background:var(--ac);color:var(--sf);border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer;margin-top:10px}
+footer{color:var(--mu);font-size:13px;margin-top:28px}
+@media (max-width:760px){.kp{grid-template-columns:1fr 1fr;gap:18px 0}.kp>div:nth-child(3){border:0;padding-left:0}.g2{display:block}.row{grid-template-columns:104px 1fr 80px}.src{text-align:left}}
+</style>
+</head>
+<body>
+<div class="w">
+<header>
+ <div>
+  <h1>SBCSA</h1>
+  <p class="sub"><strong>S</strong>trategi <strong>B</strong>rand <strong>C</strong>ommunication <strong>S</strong>entimen <strong>A</strong>nalisis: persepsi publik terhadap Kopi Kenangan, Roti O, Wardah, dan EksportBag di TikTok, dari data hasil scraping Apify.</p>
+ </div>
+ <div style="display:flex;flex-wrap:wrap;gap:10px"><div class="seg" id="bd" role="group" aria-label="Brand"><button data-b="Kopi Kenangan" aria-pressed="true">Kopi Kenangan</button><button data-b="Roti O">Roti O</button><button data-b="Wardah">Wardah</button><button data-b="EksportBag">EksportBag</button></div><div class="seg" id="pd" role="group" aria-label="Periode">
+  <button data-p="7">7 hari</button><button data-p="30" aria-pressed="true">30 hari</button><button data-p="90">90 hari</button>
+ </div></div>
+</header>
+<p class="src" style="margin-top:12px">Data per 19 Des 2026, <span id="n"></span></p>
+
+<section class="pn" aria-label="Ringkasan">
+ <div class="kp" id="kp"></div>
+ <div class="bar" id="cb"></div>
+ <div class="lg"><span><u style="background:var(--pos)"></u>Positif</span><span><u style="background:var(--neu)"></u>Netral</span><span><u style="background:var(--neg)"></u>Negatif</span></div>
+</section>
+
+<section class="pn">
+ <h2>Sentimen konten dari waktu ke waktu</h2>
+ <p class="hint" id="th"></p>
+ <div class="tip" id="tip" aria-live="polite">Arahkan kursor ke grafik untuk melihat detail.</div>
+ <svg id="tr" viewBox="0 0 720 230" role="img" aria-label="Grafik jumlah konten per sentimen"></svg>
+</section>
+
+<div class="g2">
+ <section class="pn"><h2>Sentimen per aspek</h2><p class="hint">Topik yang dibicarakan dan arah sentimennya (kiri negatif, kanan positif).</p><div id="as"></div></section>
+ <section class="pn"><h2>Jangkauan terbesar</h2><p class="hint">Lima konten dengan penayangan tertinggi pada periode ini.</p><div id="tp"></div></section>
+</div>
+
+<div class="g2">
+ <section class="pn"><h2>Kata bermuatan sentimen</h2><p class="hint">Kata yang memengaruhi klasifikasi, ukuran mengikuti frekuensi.</p><div class="chips" id="kw"></div></section>
+ <section class="pn"><h2>Rekomendasi strategi komunikasi</h2><p class="hint">Disusun otomatis dari data periode terpilih.</p><div id="rc"></div></section>
+</div>
+
+<div class="g2">
+ <section class="pn"><h2>Konten terbaru</h2>
+  <div class="seg" id="ff" role="group" aria-label="Filter sentimen" style="margin:6px 0 10px">
+   <button data-f="all" aria-pressed="true">Semua</button><button data-f="positif">Positif</button><button data-f="netral">Netral</button><button data-f="negatif">Negatif</button>
+  </div>
+  <div id="fd"></div>
+ </section>
+ <section class="pn"><h2>Uji teks</h2><p class="hint">Tempel komentar atau ulasan untuk melihat klasifikasi sentimennya.</p>
+  <textarea id="tx" aria-label="Teks yang dianalisis">Kopi Kenangan enak dan promonya hemat, tapi antrean di aplikasi kadang lama.</textarea>
+  <button class="go" id="gb">Analisis teks</button>
+  <div id="ar" style="margin-top:14px" aria-live="polite"></div>
+ </section>
+</div>
+<footer>Sumber: Apify TikTok scraper, empat dataset (kata kunci pencarian: Kopi Kenangan indonesia, Roti dan Coffe, Makeup skincare, Fashion). Konten dipilih berdasarkan nama brand di teks keterangan. Sentimen dihitung dari teks keterangan video dengan kamus kata, bukan dari komentar penonton, sehingga sarkasme dan konteks visual tidak terbaca.</footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),E0=new Date("2026-12-19T12:00:00"),DAY=864e5;
+const fm=n=>n>=1e6?(n/1e6).toFixed(1).replace(".",",")+" jt":n>=1e3?(n/1e3).toFixed(1).replace(".",",")+" rb":String(Math.round(n));
+const pc=n=>(n*100).toFixed(1).replace(".",",")+"%",sg=n=>(n>0?"+":"")+(n*100).toFixed(0);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dt=d=>d.toLocaleDateString("id-ID",{day:"numeric",month:"short"});
+const med=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+// [tanggal, teks, likes, komentar, share, views, iklan]
+const DK=[
+["2026-12-15","Ngopi + Brewek = Combo paten! Semua bisa diwujudkan lewat App Kopi Kenangan, beli Booster Box Pokémon langsung di app",55,3,7,1682,1],
+["2026-12-17","Gass ka Rem, Kopi Kenangan Mantan #jayapura",463,5,233,12300,0],
+["2026-12-18","Bismillah BA @Kopi Kenangan, TAPI SUMPAH KOPKEN MANTEP BANGET BUAT NGAPA-NGAPAIN!",128,44,15,1082,0],
+["2026-12-13","hidup utk makan❌ hidup utk ngopi✅ #kopikenangan #kopi",142100,98,18200,481800,0],
+["2026-12-17","ZUS Coffee opened its first Indonesian outlet in Jakarta, a market led by Kopi Kenangan with over 1,100 outlets",52,1,1,996,1],
+["2026-12-13","bilang ke gw klo ini normal 😭 adain fitur warteg dong kopken 😖 #kopkenholic",5978,79,789,48500,0],
+["2026-12-16","Pegel jujur, tapi beban gue hilang 😇 thx kopken dah menemani gue selama nugas",31500,140,1105,131300,0],
+["2026-12-18","VOUCHER DISKON 50%! EKSKLUSIF CUMA DI APLIKASI KOPI KENANGAN! Promo khusus pengguna baru",26,0,3,2342,0],
+["2026-12-17","Di jl percetakan sbelah saga beauty jayapura gess #kopikenanganjayapura #kulinerjayapura",620,21,465,14100,0],
+["2026-12-08","#kopikenangan #penggilingan",8,0,12,1026,0],
+["2026-11-11","Buat yang suka Kopi Kenangan, cobain kopi susu black aren yang bikin melek! Belinya pakai voucher Tiktok biar hemat",13,0,2,1420,0],
+["2026-10-02","Kopi Kenangan Mantan sekarang cuma Rp18 ribuan dari harga normal Rp24 ribu. Rasanya enak, tempatnya cozy banget",21,6,10,3474,1],
+["2026-11-04","yang bikin bestie2 ragu sama jasdor kopken? mimin kasih garansi 100% uang kembali kalo gagal #jasdorkopken",565,64,278,62500,0],
+["2026-12-08","Best menu frappe di kopken ya Butterscotch kenangan frappe 😍 Lebih murah beli pakai voucher TikTok!",4511,37,662,374600,0],
+["2026-12-08","Rekomendasi tempat ngopi 24 jam di Jakarta Selatan! Kopi Kenangan Cikajang, cocok buat WFC, nugas, nongkrong. Makin hemat beli voucher TikTok",8661,45,5523,172700,1],
+["2026-12-18","Ada yang Baru diKotamobagu #kopiindonesia #kopikenangan",7,0,1,1496,0],
+["2026-09-30","Kopi Kenangan menjadi unicorn. Kerugiannya membengkak, lalu dengan disiplin modal, 2025 mencetak laba penuh pertama US$17 juta",409,1,47,17600,0],
+["2026-11-24","Di Kopi Kenangan juga ada pasangan yang tepat untuk bikin harimu makin mantap! #KopiKenangan",5641,7,68,720500,1],
+["2026-11-25","Kopi Kenangan Ruko Pahlawan Citeureup. Klik tag lokasi, pilih menu, bayar via qris. Voucher bisa dipakai berulang kali",299,19,102,28400,1],
+["2026-09-25","Menkes sidak Kopi Kenangan yang pasang Nutrilevel. Langkah transparansi ini sangat penting. Semoga bisa diikuti semua restoran",118300,1540,15700,1500000,0],
+["2026-12-09","Guys, di Kesambi bakal kedatangan Kopi Kenangan nih. Udah siap nongki disini?",2695,118,1668,53300,0],
+["2026-09-10","Ada yang BARU dari Kenangan Plushie! Cuddly Pals Collection, bag charm gemas dan wajib kamu koleksi!",33500,421,12700,1800000,1],
+["2026-09-11","Warga cibodas gausah jauh-jauh lagi cari kopi kenangan 👀 Buka 24 Jam, Tempatnya Luas, Banyak Colokan",1402,92,710,58200,0],
+["2026-12-17","Yey!!! Diskon kopken akhir tahun 🥳 #vouchertiktok",6,0,0,311,0],
+["2026-12-18","#kopikenanganvoucher #kopikenanganmantan #kopikenangantiktok",3,0,0,303,0],
+["2026-12-18","Kopi Kenangan Diva Swalayan Kraksaan #NgopiTime",1,1,0,464,0],
+["2026-12-18","gak papa inget mantan yg penting tetap ngopi 😆 Kopi Kenangan selalu jadi pilihan! 😍 Tag lokasi Pangkalpinang",3,0,0,336,0],
+["2026-12-13","yang suka kopi wajib cobaiin varian ini sih😋 #tiramisulatte #kopikenangan",9,0,2,219,0],
+["2026-12-15","NGOPI DULU BIAR HARI MAKIN SERU! Kopi Kenangan memang selalu punya tempat. Yuk, nongkrong sambil ngopi!",0,0,0,269,0],
+["2026-09-16","Awas kalap #sobatgendut #kopikenangan #kulinerindonesia",293,9,56,7958,0],
+["2026-12-06","kopi kenangan Tangerang city opening loh yuk mampir cocok buat nongkrong",12,0,0,2075,0],
+["2026-12-01","Mumet sitik nongkronge neng kopKen genuk 😂 #kopikenangan",89,1,64,6680,0],
+["2026-12-10","PROMO KOPI KENANGAN! Beli voucher lewat TikTok. Ngopi enak nggak harus mahal!",4,0,4,1197,0],
+["2026-11-07","Beli lewat voucher tiktok dan dapatkan harga diskon ekslusif #kopikenanganpinrang",48,0,13,16200,0],
+["2026-12-05","Warga Stabat !! Kopi kenangan segera hadir #newstore #kopken",2068,131,1890,41800,0],
+["2026-10-20","Mengenal Kopi Kenangan: lokasi, fasilitas, suasana tempat, cara pemesanan, variasi menu, hingga kisaran harga (vlog sekolah)",16,0,16,346,0],
+["2026-11-19","Kopi Kenangan setu bekasi",518,21,228,21000,0],
+["2026-12-15","Teman terbaik buat nemenin hari, secangkir Kopi Kenangan ☕🤎 klik tag lokasi kawan..",4,0,0,416,0],
+["2026-12-11","ngopi dimna aja bisa karna kopi kenangan ada dimana2, ga asik kalo jalan ga ngopi",6,0,0,512,0],
+["2026-12-13","Mampir kesini coba promo voucer video aku ya😉 #kopikenangansukabumi",7,0,1,452,0],
+["2026-12-09","Nongkrong Asik & Jajan Hemat di Kopi Kenangan! Order Lewat Tag Lokasi Ya 🤎",1,0,0,391,0],
+["2026-12-15","ngopii santai pake voucher tiktok lebih hemat #kopikenangan",1,0,0,289,0]];
+const DR=[
+["2026-12-18","Minuman Roti’O makin creamy! 2 minuman creamy cuma Rp28.000 di sesi Live",55,5,10,5251,0],
+["2026-12-16","Roti’O SPBU Taman Pemalang, outlet kedua sudah opening, yuk cek promonya",1035,57,269,48700,0],
+["2026-10-23","TURUN HARGA! Ube pastry Roti’o jadi cuman 20k aja, beli vouchernya di tag lokasi",20300,314,4911,2800000,0],
+["2026-12-12","Boom Claps Promo Roti’O🥳 #rotioindonesia",248,6,32,18900,0],
+["2026-12-17","Alhamdulilah Roti’O sudah hadir kembali di Cilacap, ga perlu jauh-jauh lagi",1640,66,719,52300,0],
+["2026-12-13","Nikmati Roti’O favoritmu dengan harga lebih hemat cuma lewat TikTok",54,9,28,1757,0],
+["2026-12-12","people come n go yyyyy #rotio #rotioindonesia",62,2,21,2571,0],
+["2026-12-11","NEW STORE OPENING Roti’O SPBU Cimaung, Pangalengan Bandung",389,81,42,31800,0],
+["2026-12-14","Promo Roti’O spesial Desember di tag lokasi, diskonnya sampai setengah harga",32,5,11,2900,0],
+["2026-12-11","🥐🥤 #rotio #promotiktok #vouchertiktok",70,3,35,5102,0],
+["2026-12-15","Voucher diskon Roti'O di tag alamat video babeh, jajan babeh hari ini",2952,260,240,50800,0],
+["2026-11-16","#rotioubesurprise #rasakopio #promorotiomania",126,28,42,20200,0],
+["2026-12-12","1 pastry ube lengkap dengan minumnya cuma 25 ribu pakai voucher tik tok",16,2,5,2091,0],
+["2026-12-16","Roti’O cabang kedua di Ulu sudah bisa pakai promo Tiktok",559,19,157,80300,0],
+["2026-12-17","POV: lagi gajian, ketemu promo Roti’O. Auto mampir!",93,15,49,2336,0],
+["2026-12-16","Desember makin spesial, TikTok Special Roti’O dengan harga lebih hemat",40,9,13,1920,0],
+["2026-12-19","Cara membeli Roti’O lewat TikTok",80,5,2,2629,0],
+["2026-12-14","#rotio #promomakanharian #rotioindonesia",5,0,7,712,0],
+["2026-12-15","Roti O Plaza Blok M JKT, 26 rbn dpt minum dan pastrynya🤤",6674,112,588,865700,0],
+["2026-12-14","Produk Roti’O favoritmu dengan harga lebih hemat cuma lewat TikTok",44,11,61,1384,0],
+["2026-10-21","Promo tik tok yg lagi viral roti ube nya rotio, klik tag lokasi",752,17,51,217400,0],
+["2026-12-19","Cara beli Roti’O lewat TikTok",60,4,0,1173,0],
+["2026-12-17","paket hemat roti o 5pcs cuma 50ribuan, hokii banget",38,2,10,8248,0],
+["2026-12-14","Desember is Calling #rotio #vouchertiktok",51,22,38,2771,0],
+["2026-12-13","Mantep nian Roti’O sudah buka cabang baru di SPBU Jakabaring!",1397,55,439,130100,0],
+["2026-12-05","Jajan dulu.. #rotio #binjai",85,12,18,11800,0],
+["2026-10-12","Promo Tiktok Roti'O Ruko Jl. Jendral Sudirman Solok",11,1,4,4498,0],
+["2026-11-23","Roti O Citimall Gorontalo promo khusus pembelian lewat tiktok",818,14,393,87600,0],
+["2026-12-10","Roti’O hadir dengan 12.12 NONSTOP LIVE di TikTok, diskon gede-gedean",74,47,18,16400,0],
+["2026-12-18","#rotiosengkang #promorotiosengkang #vouchertiktokrotio",97,13,106,14100,0],
+["2026-12-07","Warga Krian gak perlu adoh2 neh tuku roti o",2706,228,2474,146600,0],
+["2026-11-07","Cobain UBE Pastry dari Roti’O! Rasanya unik, cuma Rp23.000 sudah dapat pastry plus minuman",205700,1057,35200,12700000,0],
+["2026-12-11","#rotiorukomataharikendari #rotiopromotiktok",147,9,38,13500,0],
+["2026-12-07","Beli pastry FREE minuman Rp26.000, cek TikTok Live Roti’O",120,54,16,30600,0],
+["2026-12-17","GAS SERBU PROMONYA #rotio #promorotio",63,2,25,3457,0],
+["2026-11-25","Roti’O Promo TikTok: 3 Roti’O Ube Rp45.000 pakai voucher",796,6,171,233200,0],
+["2026-12-06","Promo Roti'O Ruko Sultan Hasanuddin Pinrang",487,17,169,78900,0],
+["2026-12-09","MENDING DIBAWA KESINI AJA😎 #rotiokantorpospasuruan",266,23,128,17700,0],
+["2026-11-12","November makin seru, TikTok Special Roti’O harga lebih hemat",106,18,52,16500,0],
+["2026-10-17","gilaa bedanya 20 ribuan dari harga asli😭 @Roti’O",54700,442,11300,6000000,0],
+["2026-11-11","Roti’O hadir di SPBU Kaswari Madiun, banyak promonya😍",210,42,194,23100,0],
+["2026-12-13","POV galau akhir tahun lewat Roti'O Citraland, wangi coffee bun-nya nyamperin 😭",117,18,57,3552,0],
+["2026-12-06","Wajib cobain Roti'O isi Ice Cream! Rotinya hangat, lembut. Harganya worth it banget",46,29,126,3976,0],
+["2026-12-08","cuma 20K udah bisa nyobain roti seenak dan selumer ini, free minuman lagi 😭🤤",147,15,58,18300,0],
+["2026-12-14","Jajan roti’o pakai voucher tiktok",11,0,25,543,0],
+["2026-11-15","Promo RotiO di bandara 😍",108,1,4,23900,0],
+["2026-12-03","Di tengah hectic-nya bikin Roti’O, selalu ada aja tingkah duo yang sefrekuensi",577,40,40,37300,0],
+["2026-11-08","#rotio #fyp #streak #masukberanda",21700,55,1300000,494900,0],
+["2026-12-18","#vouchertiktok #pontianak #rotio",61,3,105,2015,0],
+["2026-12-19","Infonya antri banar gesss, nukar pakai voucher tiktok lebih murahhh😍",625,31,390,21000,0],
+["2026-12-08","Roti' O Citraland Tegal, nongkrong cantik✨",50,1,10,2232,0],
+["2026-12-11","Warga Krian, ROTIO sudah hadir! Beli pakai Voucher TikTok GO lebih murah",72,8,10,18000,0],
+["2026-12-09","Roti'O hangat + Ice Lychee Tea cuma Rp18.000, hemat dari harga normal Rp39.000",18,0,0,1118,0],
+["2026-12-17","Beli pastry ube pakai voucher TikTok😁",76000,512,15900,4700000,0],
+["2026-12-10","#rotio #rotiosuzuyabinjai #antrirotio",189,16,4,3703,0],
+["2026-12-18","jujur, ini tuh enak banget lho rek #rotio",68,2,29,13700,0],
+["2026-12-17","BELI ROTI’O MENGGUNAKAN VOUCHER TIKTOK",10600,62,810,1100000,0],
+["2026-11-11","rotio ga habis habis di tiktok, segera diorder promo discount",15,1,1,2436,1],
+["2026-11-14","Klik tag lokasi untuk dapat promo, bisa tukar outlet terdekat #rotio",5,0,112,1017,0],
+["2026-11-15","Klik tag lokasi untuk dapat promo, bisa tukar outlet terdekat #rotio",1,0,36,142,0],
+["2026-11-19","Aroma kopi dan roti panggangnya selalu punya vibe yang menenangkan #rotio",31,0,6,2579,0],
+["2026-11-15","Promo Roti'O Ruko Jl Jendral Sudirman Solok",438,6,52,91000,0],
+["2026-11-18","Jajan di Roti'O beli lewat tiktok aja, 18 ribu udah dapat paket jajan enak",308,68,159,6947,0],
+["2026-11-13","Tag lokasi dan klaim vouchernya sebelum kehabisan #rotio #kolaka",691,9,94,63800,0],
+["2026-12-14","Grand Opening Roti'O Batu Aji Aviari diskon up 70%",39,0,31,5973,0],
+["2026-12-06","Semoga Roti’O Binjai bisa pakai Voucher TikTok karena diskonnya GONG",473,12,157,39700,0],
+["2026-10-27","Tukerin bocher tumbler rotio lumayan bngt dot hrga promo",6459,119,618,1100000,0],
+["2026-12-13","Yuk gas mumpung masih sepi #rotio #spbutaman #pemalang",1202,65,552,79400,0],
+["2026-11-06","Promo Roti'O Pelita Sampit: 2 Pastry + 2 Kopi diskon 52%, lebih murah!🥰",138,1,33,28900,0],
+["2026-12-16","Kota serba ketinggalan, gak perlu jauh2 lagi ke kota sebelah mau beli roti #rotio #muaraenim",1351,101,2049,41500,0],
+["2026-10-21","promo roti o belinya di tag lokasi video ini murah bgt zuzur",143400,1025,32700,9400000,0],
+["2026-11-01","Promonya belinya klik lokasi dibawah ya biar dpt hrga promo #rotio",12000,231,818,1900000,0],
+["2026-11-10","Voucher rotio citimall kuala Kapuas #vouchertiktok",1111,18,201,116200,0]];
+const DW=[
+["2026-12-14","#wardah #wardahsunscreen #wardahbeauty",4342,1772,1324,64900,1],
+["2026-12-18","#wardah #wardahskintint",160,56,40,1160,0],
+["2026-12-15","#wardah #wardahbeauty #wardahskintint",1112,162,256,13900,1],
+["2026-10-20","Muted lips girlies, muted shades wardah glasting cakep cakep bgt😭",5014,49,621,227300,1],
+["2026-09-29","my go-to powder foundation wardah, ringan, coverage lumayan bagus dan tahan lama",6458,212,732,883700,1],
+["2026-09-26","JUJURRR cinta banget sama finishnya, skintint wardah",773,59,133,27600,1],
+["2026-12-11","12.12 promo new launch lip oil, b2g3 free micellar water buat seribu buyers pertama",312,45,77,11700,0],
+["2026-12-15","NEW LAUNCH! Pink skintint Wardah",129,14,16,580,0],
+["2026-12-10","Akhirnya lip oil ini available di Indonesia, bisa cobain semua shadesnya",368,51,80,6519,0],
+["2026-12-12","jujur mantep deh 2026 penemuan ini #lightplusbywardah",6218,25,121,42900,1],
+["2026-12-18","Wardah UV Shield Tone Up Sunscreen biar wajah cerah. Promo Buy 3 Get 4!",14,4,1,1921,0],
+["2026-12-18","#wardah #wardahpepplumplipoil",109,48,28,827,0],
+["2026-10-24","Muted shades & new packaging Lip Glasting! Semua shades-nya cantikk🥹",10100,101,881,336600,1],
+["2026-12-06","My current daily lip combo @Wardah Beauty Official",24700,387,941,306800,1],
+["2026-12-16","makeup konser simple namun menawan #cushionwardah",13000,145,956,113600,0],
+["2026-12-19","#wardah",13,5,2,383,0],
+["2026-12-18","Personal Color Analysis bareng wardah, aku jadi paham warna yg cocok, useful",880,11,5,11700,0],
+["2026-10-16","kesayangan gue shade 11 Wardah Staylock Lipmatte",1648,42,115,85500,1],
+["2026-11-24","lip oil viral itu akhirnya ada di indo?! so happy shadesnya bagus2 semua",1171,65,183,100800,1],
+["2026-12-18","#wardah #wardahglasting",31,16,2,473,0],
+["2026-12-18","agak kurengg nempel ya jd kurang mantep dan cepet bgt ilang. Wardah Lightening bedak padat",3829,81,30,58500,0],
+["2026-11-11","Wardah Staylock ombre lips ini wajib punya",212,5,88,40000,1],
+["2026-12-19","Wardah Colour Precision Artistry global debut di Korea Selatan",35,0,1,337,0],
+["2026-12-19","my go to and always right choice for today’s condition! 💞",162,5,1,1410,0],
+["2026-10-06","Tap-tap glow finish cushion Wardah, 18 shades",97,0,38,84600,1],
+["2026-12-19","Join our LIVE and get exclusive promotions!",8,0,0,344,0],
+["2026-11-24","Gimana nggak bingung, semua shadesnya cakep banget! Wardah Glasting",87,0,76,21300,1],
+["2026-12-10","#wardah #sunscreen",169,49,16,121100,1],
+["2026-12-08","skin journey, merawat kulit memudarkan flek hitam #CrystalSecretWardah",1620,63,105,1800000,1],
+["2026-12-18","kamu dapet harga berapa? #wardahfacewash",1,0,0,71,0],
+["2026-12-17","#wardah #wardahbeauty #wardahpowderfoundation",306,98,89,2529,0],
+["2026-12-18","#wardah #wardahpowderfoundation",254,96,53,2120,0],
+["2026-12-10","✨👸🏻#wardah#fyp",393,30,6,4953,0],
+["2026-12-16","#wardah #wardahbeauty #wardahpowderfoundation",193,58,48,2201,0],
+["2026-12-19","Bismillah... sukses untuk acara hari ini #wardahbeauty",233,8,1,2315,0],
+["2026-12-19","sekarang ada di keranjang kuning! #wardahcrystalsecret",0,0,0,2,0],
+["2026-12-18","#wardahofficial",629,0,125,8748,0],
+["2026-12-13","#wardah #wardahbeauty",74,14,18,2327,0],
+["2026-12-15","#moisturizer #kulitkering #wardah",44,3,44,4887,1],
+["2026-12-18","#wardah #wardahskintint",505,124,145,3527,0],
+["2026-12-12","#wardah #wardahsunscreen #wardahbeauty",504,235,169,3237,0],
+["2026-11-10","#wardah #wardahsunscreen #wardahskincare",6808,2511,1945,159100,1],
+["2026-12-16","#wardah #wardahglasting",285,86,90,3302,0],
+["2026-12-14","#fyp #powderfoundation #wardah",18,14,12,446,1],
+["2026-12-18","#fyp #wardah #lipglasting",20,15,19,309,0],
+["2026-12-16","#wardah #skintintpinkwardah",181,87,59,1238,0],
+["2026-12-12","#wardah #wardahbeauty #wardahpowderfoundation",268,60,82,3132,0],
+["2026-12-16","Ombre dari Wardah glasting packaging terbaru shade 12",609,3,12,3380,0],
+["2026-12-18","#wardah #skintintpinkwardah",34,27,3,155,0],
+["2026-12-10","ISI KEPALAKU SETIAP PAGI #cushionwardah",1847,5,312,15400,0],
+["2026-12-12","#wardah #wardahbeauty",144,28,46,3307,1],
+["2026-11-11","jadi lebih suka ngecat muka pake skintint + moisturizer #WardahCollagenMoisturizer",1808,13,95,3300000,1],
+["2026-12-19","habis mandi pakai basic skincare, sunscreen wardah cocok untuk umur",3,0,0,116,0],
+["2026-12-10","#wardah #wardahbeauty",213,41,40,4213,1],
+["2026-10-10","Opening Mahalini Live in Concert, Wardah Colorfit cream blush & Glasting",2074,13,55,38800,1],
+["2026-09-25","swatch 8 shades baru Staylock lip matte JUJUR BAGUS BAGUS BANGEEET",6285,152,914,1200000,1],
+["2026-12-03","NEW Wardah Glasting shade on different skin tones",36,0,10,8311,1],
+["2026-12-03","NEW Wardah Skin Tint dengan 87% bahan skincare + SPF 40 PA+++",439,3,69,603700,1],
+["2026-12-19","Join our LIVE and get exclusive promotions!",4,0,0,812,0],
+["2026-12-01","Sapa siap war nihhh??? lipliner #wardah",1809,77,372,61100,1],
+["2026-12-19","Join our LIVE and get exclusive promotions!",5,0,0,753,0],
+["2026-11-23","All shades Wardah Lip Oil ready to steal your heart. 1 Desember, finally no more jastip",887,40,148,118400,1],
+["2026-12-19","Makeup rapi tapi malah creasing? Upgrade skin prep, Wardah UV Shield Tone Up Sunscreen & Colorfit Cushion",7,0,0,624,0],
+["2026-12-02","makeup konser buat pemula gampang banget #wardahblurinklipplush",31700,363,2329,251800,1],
+["2026-12-19","Join our LIVE and get exclusive promotions!",19,0,0,1194,0],
+["2026-12-11","Wardah Special Sale 12.12 LIVE bareng Kenny Austin, diskon besar",352,5,4,6238,1],
+["2026-12-09","Kenny Austin bawa oleh-oleh spesial, LIVE 11 Des #wardahlivestreaming",137,39,31,6293,1],
+["2026-12-11","Finally udah avail di Indo & ada combo lip liner! Bessst bgt! @Wardah Beauty Official",3205,5,144,356600,1],
+["2026-12-14","Wardah Pep-Plump Lip Oil, melted-glass finish, bibir plump dan fresh tanpa lengket",101,3,7,8923,1],
+["2026-12-18","Wardah Melt To Pop Cream Blush #WardahMY",6,0,0,2758,1],
+["2026-12-08","Promo akhir tahun wardah facewash #promoguncang1212",4768,176,367,2000000,1],
+["2026-12-13","vote wardah",2763,14,129,82500,0],
+["2026-12-11","#wardah #wardahbeauty #wardahsunscreen",41,33,17,443,0],
+["2026-12-17","#wardahpowderfoundation #wardah",51,37,12,324,1],
+["2026-12-11","#wardah",12,0,2,2147,1],
+["2026-12-02","ada aja ya kegiatannya #RollOnWardah #AntiPerspirant #Bau #Sensitif",89200,257,2066,569900,1],
+["2026-10-29","Yuk cek keranjang kuning #wardahcolourfit",2988,47,830,1300000,1],
+["2026-12-15","Makeup natural no ribet, Wardah Lightening Fresh BB Tint SPF 32 PA+++",0,0,0,14,0],
+["2026-12-16","#wardahcrystalsecret #BerkahBersamaWardah",20,1,1,8932,1],
+["2026-12-10","#wardah #wardahbeauty #wardahsunscreen",6,1,43,212,1],
+["2026-12-15","#wardah #wardahbeauty #wardahlipoil",77,39,16,1337,0],
+["2026-12-14","SUPER WORTH!! @Wardah Beauty Official #Skintintpinkwardah",42,0,24,779,0],
+["2026-12-01","Finally got my hands on this one! Wardah Pep Plump Lip Oil officially is here!",17200,85,2571,1100000,1],
+["2026-12-18","Join our LIVE and get exclusive promotions!",8,0,0,1115,0],
+["2026-12-18","Join our LIVE and get exclusive promotions!",4,1,0,642,0],
+["2026-11-28","#wardah #wardahbeauty",5321,603,1646,172800,1],
+["2026-12-10","wardah stooppp yaa 🥲🩷 #WardahPepPlumpLipOil",1593,27,214,38300,1],
+["2026-12-16","another makeup konser buat akhir tahun ini 🕺🏻 #wardahcreamblush",1210,31,79,15800,0],
+["2026-12-17","Jadwal PCA Wardah yg masih available di Bandung yaaaps🥰",180,86,79,6857,0]];
+const DE=[
+["2026-12-12","Awet dan cantik tas nya #exportbag",114,3,2,4721,1],
+["2026-12-11","Jumper Rucksack Checkmate from Export! #exportbag #backpack #unboxing",42,0,9,763,0],
+["2026-12-11","Cutie backpack #exportbag #backpack #tasransel",17,1,3,2467,1],
+["2026-12-05","Trip 6 hari dengan satu travel collection, Wayfar Series siap menemani. Pilih travel BFF-mu di TikTok Shop #ExsportBags",1527,23,222,57800,1],
+["2026-10-13","Aku feel more secure rn kalau bawa laptop di transum! @exsportbagsofficial #laptopbackpack",104,16,27,14900,0],
+["2026-12-03","#ExsportBags #GetItDoneBackpack #TasBackpack #GajianSale #PromoGuncang1212",65,7,19,7519,1],
+["2026-10-24","Rekomendasi backpack dari export buat ngantor bisa, kuliah hayuk, traveling juga gas!",76,0,29,12900,1],
+["2026-10-10","Yuk samaan 😉 Lagi diskon nih jadi murah banget 😭😱 #backpack #export",70,4,26,2685,0]];
+const SETS={"Kopi Kenangan":DK,"Roti O":DR,"Wardah":DW,"EksportBag":DE},SRC={"Kopi Kenangan":"dataset 7o6onlj1n8n7ETTgH, hanya dari 80 baris pertama","Roti O":"dataset 4QCFCaJkuxKEUkhPi, tanpa konten sebelum 20 Sep 2026","Wardah":"dataset rSwhEc2dtn99a5MAG","EksportBag":"dataset WkFlJiXG1id4cY8cn, jumlah kecil sehingga angka mudah berubah"};
+const D=Object.entries(SETS).flatMap(([b,r])=>r.map(x=>[...x,b]));
+const POS="mantap mantep top enak hemat murah paten cozy nyaman luas juara favorit terbaik rekomendasi best nikmat wajib gemas asik seru suka puas unicorn laba tumbuh thx transparansi keren cantik cakep bagus lembut lumer worth ringan tahan cinta awet happy menawan".split(" "),
+NEG="mahal kecewa rugi kerugian kerugiannya mumet pegel lama telat ribet jelek parah zonk mengecewakan ragu gagal ilang creasing bau".split(" "),NOT="tidak nggak gak ga bukan kurang belum".split(" ");
+const AS={"Promo dan harga":["promo","voucher","diskon","hemat","harga","murah","rp","sale","b2g3"],"Produk dan kualitas":["enak","rasa","menu","latte","frappe","aren","varian","pastry","ube","shade","finish","cushion","lip","sunscreen","serum","foundation","bedak","skintint","tas","backpack","ransel","laptop","awet","tahan"],"Gerai dan lokasi":["gerai","outlet","opening","hadir","tempat","24 jam","nongkrong","lokasi","kedatangan","cabang","spbu","store"],"Aplikasi dan layanan":["aplikasi"," app","order","kasir","fitur","qris","keranjang","checkout","tiktok shop"],"Kolaborasi dan kampanye":["ambassador","plushie","kolaborasi","booster","live","konser","launch","kenny","pca","pasangan yang tepat"],"Bisnis dan reputasi":["unicorn","laba","kerugian","menkes","transparan","global","korea"]};
+function cls(t){const w=t.toLowerCase().replace(/[^a-z0-9\s]/g," ").split(/\s+/).filter(Boolean);let s=0;const h=[];w.forEach((x,i)=>{let v=POS.includes(x)?1:NEG.includes(x)?-1:0;if(!v)return;if(NOT.includes(w[i-1]))v=-v;s+=v;h.push([x,v])});return{s,h}}
+const P=D.map(r=>{const c=cls(r[1]),l=r[1].toLowerCase();return{b:r[7],d:new Date(r[0]+"T12:00:00"),t:r[1],l:r[2],c:r[3],sh:r[4],v:r[5],ad:r[6],k:c.s>0?"positif":c.s<0?"negatif":"netral",h:c.h,a:Object.keys(AS).filter(a=>AS[a].some(x=>l.includes(x)))}});
+const col=k=>"var(--"+(k=="positif"?"pos":k=="negatif"?"neg":"neu")+")",cnt=(a,k)=>a.filter(x=>x.k==k).length;
+const sm=a=>a.reduce((o,x)=>({l:o.l+x.l,c:o.c+x.c,sh:o.sh+x.sh,v:o.v+x.v}),{l:0,c:0,sh:0,v:0});
+let per=30,flt="all",br="Kopi Kenangan";
+function render(){
+ const a=P.filter(p=>p.b==br&&E0-p.d<per*DAY),n=a.length,t=sm(a),pos=cnt(a,"positif"),neu=cnt(a,"netral"),neg=cnt(a,"negatif");
+ $("#n").textContent=br+": "+SETS[br].length+" konten dimuat dari "+SRC[br];
+ if(!n){$("#kp").innerHTML="<p class='hint'>Tidak ada konten pada periode ini.</p>";["#cb","#tr","#as","#tp","#kw","#rc","#fd"].forEach(i=>$(i).innerHTML="");return}
+ const K=[["Net sentiment",sg((pos-neg)/n),"positif dikurangi negatif, dari "+n+" konten"],["Total tayangan",fm(t.v),"median "+fm(med(a.map(x=>x.v)))+" per konten"],["Engagement rate",pc((t.l+t.c+t.sh)/t.v),fm(t.l)+" suka, "+fm(t.c)+" komentar, "+fm(t.sh)+" bagikan"],["Konten iklan",pc(a.filter(x=>x.ad).length/n),a.filter(x=>x.ad).length+" dari "+n+" konten"]];
+ $("#kp").innerHTML=K.map(k=>`<div><span>${k[0]}</span><b>${k[1]}</b><span>${k[2]}</span></div>`).join("");
+ $("#cb").innerHTML=[["pos",pos],["neu",neu],["neg",neg]].map(x=>`<i style="width:${x[1]/n*100}%;background:var(--${x[0]})" title="${x[1]} konten"></i>`).join("");
+ trend(a);
+ const bar=v=>{const w=Math.min(Math.abs(v),1)*50;return `<i style="${v>=0?"left:50%":"right:50%"};width:${w}%;background:var(--${v>=0?"pos":"neg"})"></i>`};
+ const ass=Object.keys(AS).map(k=>{const b=a.filter(x=>x.a.includes(k));return{k,n:b.length,v:b.length?(cnt(b,"positif")-cnt(b,"negatif"))/b.length:0}}).sort((x,y)=>y.n-x.n);
+ $("#as").innerHTML=ass.map(x=>`<div class="row"><span>${x.k}</span><div class="trk c">${bar(x.v)}</div><em>${x.n} konten, ${sg(x.v)}</em></div>`).join("");
+ const tp=[...a].sort((x,y)=>y.v-x.v).slice(0,5),mx=tp[0].v;
+ $("#tp").innerHTML=tp.map(x=>`<div class="m"><span class="pill" style="color:${col(x.k)}">${x.k}</span>${x.ad?'<span class="tag">Iklan</span>':""}<strong>${fm(x.v)} tayangan</strong><div class="trk" style="margin:6px 0"><i style="left:0;width:${x.v/mx*100}%;background:var(--ac)"></i></div><small>${esc(x.t.slice(0,90))}${x.t.length>90?"…":""}</small></div>`).join("");
+ const kc={};a.forEach(x=>x.h.forEach(h=>{const k=h[0]+"|"+h[1];kc[k]=(kc[k]||0)+1}));const kl=Object.entries(kc).sort((x,y)=>y[1]-x[1]),km=kl[0]?kl[0][1]:1;
+ $("#kw").innerHTML=kl.length?kl.map(([k,c])=>{const[w,s]=k.split("|");return `<span class="chip" style="font-size:${13+c/km*15}px;color:var(--${s>0?"pos":"neg"})" title="${c} kali">${w}</span>`}).join(""):"<p class='hint'>Belum ada kata bermuatan sentimen.</p>";
+ recs(a,ass,pos,neg,n,t);feed(a);
+}
+function trend(a){
+ const w7=per==90,N=w7?13:per,B=Array.from({length:N},()=>[0,0,0]);
+ a.forEach(p=>{const o=Math.round((E0-p.d)/DAY),i=N-1-(w7?Math.floor(o/7):o);if(i>=0)B[i][p.k=="positif"?0:p.k=="netral"?1:2]++});
+ const W=720,H=230,L=26,T=8,Bt=26,mx=Math.max(1,...B.map(b=>b[0]+b[1]+b[2])),bw=(W-L)/N,Y=v=>T+(H-T-Bt)*(1-v/mx);
+ let g="";for(let i=0;i<=3;i++){const v=Math.round(mx*i/3);g+=`<line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--ln)"/><text x="${L-5}" y="${Y(v)+4}" text-anchor="end">${v}</text>`}
+ B.forEach((b,i)=>{let y=H-Bt;[["pos",b[0]],["neu",b[1]],["neg",b[2]]].forEach(([c,v])=>{if(!v)return;const h=(H-T-Bt)*v/mx;y-=h;g+=`<rect x="${L+i*bw+2}" y="${y}" width="${Math.max(1,bw-4)}" height="${h}" fill="var(--${c})"/>`})});
+ const lab=i=>{const d=new Date(E0-(N-1-i)*(w7?7:1)*DAY);return dt(d)};
+ [0,N>>1,N-1].forEach((i,j)=>g+=`<text x="${L+i*bw+bw/2}" y="${H-6}" text-anchor="${j==0?"start":j==2?"end":"middle"}">${lab(i)}</text>`);
+ const s=$("#tr");s.innerHTML=g;$("#th").textContent="Jumlah konten per "+(w7?"minggu":"hari")+", ditumpuk menurut sentimen.";
+ s.onpointermove=s.onpointerdown=e=>{const q=s.getBoundingClientRect(),i=Math.max(0,Math.min(N-1,Math.floor(((e.clientX-q.left)/q.width*W-L)/bw))),b=B[i];$("#tip").textContent=(w7?"Mulai ":"")+lab(i)+": "+(b[0]+b[1]+b[2])+" konten ("+b[0]+" positif, "+b[1]+" netral, "+b[2]+" negatif)"};
+}
+function recs(a,ass,pos,neg,n,t){
+ const R=[],ad=a.filter(x=>x.ad),og=a.filter(x=>!x.ad),vc=a.filter(x=>x.t.toLowerCase().includes("voucher")),top3=[...a].sort((x,y)=>y.v-x.v).slice(0,3),sh=sm(top3).v/t.v;
+ const wa=ass.filter(x=>x.n>=3).sort((x,y)=>x.v-y.v)[0],ba=ass.filter(x=>x.n>=3).sort((x,y)=>y.v-x.v)[0];
+ if(neg/n>=.1)R.push(["Pantau","Konten negatif "+pc(neg/n),"Tinjau "+neg+" konten negatif; tanggapi keluhan yang valid dan catat pola topiknya."]);
+ else R.push(["Perkuat","Hampir tidak ada konten bernada negatif ("+pc(neg/n)+")","Pertahankan ritme komunikasi. Sentimen negatif belum terdeteksi dari teks keterangan; periksa juga kolom komentar secara berkala."]);
+ if(ad.length&&og.length)R.push([med(ad.map(x=>x.v))>=med(og.map(x=>x.v))?"Perkuat":"Perbaiki","Median tayangan iklan "+fm(med(ad.map(x=>x.v)))+" vs organik "+fm(med(og.map(x=>x.v))),med(ad.map(x=>x.v))>=med(og.map(x=>x.v))?"Konten berbayar menjangkau lebih luas. Pertahankan, dan seimbangkan dengan konten pelanggan agar terasa autentik.":"Konten organik menjangkau lebih luas. Dorong konten buatan pelanggan dan kreator mikro."]);
+ R.push(["Pantau","Jangkauan terpusat: 3 konten teratas menyumbang "+pc(sh)+" tayangan","Sedikit konten viral menopang angka total. Buat format serupa secara rutin supaya jangkauan tidak bergantung pada kebetulan."]);
+ if(vc.length)R.push(["Perbaiki",vc.length+" konten memakai voucher TikTok, median tayangan "+fm(med(vc.map(x=>x.v))),"Kreator kecil banyak mengunggah promo voucher tetapi jangkauannya rendah. Beri materi dan insentif agar pesan promo lebih seragam dan menarik."]);
+ if(ba)R.push(["Perkuat","Aspek terkuat: "+ba.k+" ("+ba.n+" konten, "+sg(ba.v)+")","Jadikan pesan utama kampanye berikutnya."]);
+ if(wa&&wa!==ba)R.push(["Perbaiki","Aspek terlemah: "+wa.k+" ("+wa.n+" konten, "+sg(wa.v)+")","Cari penyebabnya dan siapkan konten penjelas."]);
+ $("#rc").innerHTML=R.map(x=>`<div class="rec"><strong><span class="tag">${x[0]}</span>${x[1]}</strong><p>${x[2]}</p></div>`).join("");
+}
+function feed(a){
+ const f=[...a].sort((x,y)=>y.d-x.d).filter(x=>flt=="all"||x.k==flt).slice(0,8);
+ $("#fd").innerHTML=f.length?f.map(x=>`<div class="m"><span class="pill" style="color:${col(x.k)}">${x.k}</span>${x.ad?'<span class="tag">Iklan</span>':""}<small>${dt(x.d)}, ${fm(x.v)} tayangan, ${fm(x.l)} suka, ${fm(x.c)} komentar</small><div>${esc(x.t)}</div></div>`).join(""):"<p class='hint'>Belum ada konten dengan sentimen ini pada periode ini.</p>";
+}
+const ASP={Harga:"harga mahal murah promo diskon",Pengiriman:"kirim pengiriman paket telat",Layanan:"admin cs layanan respons antrean aplikasi",Kualitas:"kualitas produk rasa enak"};
+function analyze(){
+ const tx=$("#tx").value;if(!tx.trim()){$("#ar").innerHTML="<p class='hint'>Tulis teks terlebih dahulu.</p>";return}
+ const {s,h}=cls(tx),k=s>0?"positif":s<0?"negatif":"netral",cf=h.length?Math.min(95,55+Math.abs(s)*12):50,w=tx.toLowerCase().split(/\W+/),ap=Object.keys(ASP).filter(x=>ASP[x].split(" ").some(y=>w.includes(y)));
+ const sa={positif:"Balas dengan terima kasih dan ajak pelanggan membagikan pengalamannya.",negatif:"Balas dalam 2 jam dengan empati, minta detail lewat pesan pribadi, dan tawarkan solusi.",netral:"Balas dengan informasi yang jelas; peluang mengubah rasa ingin tahu menjadi pembelian."}[k];
+ $("#ar").innerHTML=`<span class="pill" style="color:${col(k)}">${k}</span> keyakinan ${cf}%${ap.length?", aspek: "+ap.join(", ").toLowerCase():""}<p style="margin:8px 0">${h.length?h.map(x=>`<span class="chip" style="color:var(--${x[1]>0?"pos":"neg"})">${esc(x[0])}</span>`).join(", "):"Tidak ada kata bermuatan sentimen yang dikenali."}</p><p class="hint" style="margin:0">${sa}</p>`;
+}
+function seg(id,key,fn){document.querySelectorAll(id+" button").forEach(x=>x.onclick=()=>{document.querySelectorAll(id+" button").forEach(y=>y.setAttribute("aria-pressed",y==x));fn(x.dataset[key]);render()})}
+seg("#pd","p",v=>per=+v);seg("#bd","b",v=>br=v);seg("#ff","f",v=>flt=v);$("#gb").onclick=analyze;
+render();analyze();
+</script>
+</body>
+</html>
