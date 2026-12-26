@@ -93,7 +93,7 @@ th,td{text-align:left;padding:7px 6px;border-top:1px solid var(--ln);vertical-al
 <header class="hd">
  <div class="logo"><svg width="48" height="48" viewBox="0 0 24 24" style="width:48px;height:48px" role="img" aria-label="Logo SBCSA"><path d="M3 3h18v14H10l-5 4v-4H3z" fill="#fff"/><path d="M7 13v-3M12 13V7M17 13V9" stroke="#4F46E5" stroke-width="2.6" stroke-linecap="round"/></svg>
  <div><h1>SBCSA</h1><p>Strategi Brand Communication Sentimen Analisis</p><p>Suara konsumen, dasar strategi brand.</p></div></div>
- <div class="tools"><select id="brand" aria-label="Pilih brand"></select><select id="periode" aria-label="Pilih periode"><option value="0">Seluruh periode</option><option value="7">7 hari</option><option value="30">30 hari</option><option value="90">90 hari</option></select></div>
+ <select id="brand" aria-label="Pilih brand"></select>
 </header>
 <p class="src" id="info">Memuat data.csv…</p>
 <section class="pn" id="up" hidden><h2>data.csv gagal dimuat</h2><p class="hint">Pilih file CSV secara manual.</p><input type="file" id="file" accept=".csv"></section>
@@ -133,8 +133,6 @@ function nilai(t){
  return{s,kena,label:s>0?"positif":s<0?"negatif":"netral"};
 }
 let DATA=[],CH={};
-// Periode dihitung mundur dari tanggal pengambilan data (26 Des 2026)
-const dalamPeriode=x=>{const h=+$("#periode").value;return !h||(Date.parse("2026-12-26")-Date.parse(x.tanggal))/864e5<h};
 const WARNA=["#00A878","#A7B1C9","#F0436B"],LBL=["positif","netral","negatif"];
 const el=(tag,teks,par)=>{const e=document.createElement(tag);e.textContent=teks;if(par)par.appendChild(e);return e};
 const hitung=a=>LBL.map(l=>a.filter(x=>x.k===l).length);
@@ -148,7 +146,7 @@ function data(rows){
  $("#up").hidden=true;tampil();
 }
 function tampil(){
- const b=$("#brand").value,a=DATA.filter(x=>(b==="Semua brand"||x.brand===b)&&dalamPeriode(x)),n=a.length,[p,u,g]=hitung(a);
+ const b=$("#brand").value,a=DATA.filter(x=>(b==="Semua brand"||x.brand===b)),n=a.length,[p,u,g]=hitung(a);
  $("#info").textContent=b+": "+n+" komentar TikTok";
  $("#kp").replaceChildren();
  [["Total komentar",n],["Positif",persen(p,n)],["Netral",persen(u,n)],["Negatif",persen(g,n)],["Net sentiment score",n?((p-g)/n*100).toFixed(1):0]].forEach(([j,v],i)=>{const d=el("div","",$("#kp"));if(i===4)d.className="net";el("span",j,d);el("b",v,d)});
@@ -174,7 +172,7 @@ function narasi(a){
 }
 function tabel(){
  const b=$("#brand").value,f=$("#filter").value,q=$("#cari").value.toLowerCase();
- const a=DATA.filter(x=>(b==="Semua brand"||x.brand===b)&&dalamPeriode(x)&&(!f||x.k===f)&&x.teks.toLowerCase().includes(q));
+ const a=DATA.filter(x=>(b==="Semua brand"||x.brand===b)&&(!f||x.k===f)&&x.teks.toLowerCase().includes(q));
  $("#jml").textContent=a.length+" baris";$("#isi").replaceChildren();
  a.forEach(x=>{const tr=el("tr","",$("#isi"));[x.tanggal,x.brand,x.teks,x.k,x.likes].forEach(v=>el("td",v,tr));
   const td=el("td","",tr);if(/^https?:\/\//.test(x.url_video)){const l=el("a","buka",td);l.href=x.url_video;l.target="_blank";l.rel="noopener"}});
@@ -182,7 +180,7 @@ function tabel(){
 function uji(){const r=nilai($("#tx").value);$("#hasil").textContent="Hasil: "+r.label+" (skor "+r.s+"). Kata terbaca: "+(r.kena.join(", ")||"tidak ada")}
 const baca=(src,unduh)=>Papa.parse(src,{header:true,skipEmptyLines:true,download:unduh,complete:r=>r.meta.fields.includes("teks")?data(r.data):gagal(),error:gagal});
 function gagal(){$("#up").hidden=false;$("#info").textContent="Data belum dimuat."}
-$("#brand").onchange=tampil;$("#periode").onchange=tampil;$("#filter").onchange=tabel;$("#cari").oninput=tabel;$("#uji").onclick=uji;
+$("#brand").onchange=tampil;$("#filter").onchange=tabel;$("#cari").oninput=tabel;$("#uji").onclick=uji;
 $("#file").onchange=e=>e.target.files[0]&&baca(e.target.files[0],false);
 $("#contoh").textContent="Uji negasi: "+["enak","tidak enak","gak mahal","nggak bagus"].map(t=>"“"+t+"” = "+nilai(t).label).join(" · ");
 uji();baca("data.csv",true);
