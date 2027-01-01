@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SBCSA – Analisis Sentimen Brand</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#F1F3F8;--sf:#FFFFFF;--ink:#17203D;--mu:#59637D;--ln:#DCE1EC;--pos:#0F7F69;--neu:#8791A6;--neg:#C2305A;--ac:#2A3DD3;--acs:#E6E9FB;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2{font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+.w{max-width:1120px;margin:0 auto;padding:28px 20px 56px}
+header{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between;padding-bottom:22px;border-bottom:2px solid var(--ink)}
+h1{font-size:clamp(44px,8vw,76px);line-height:.9;font-weight:800}
+.sub{color:var(--mu);margin:8px 0 0;max-width:50ch}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:8px;overflow:hidden;background:var(--sf)}
+.seg button{font:inherit;color:var(--ink);border:0;background:none;padding:8px 13px;cursor:pointer;border-right:1px solid var(--ln)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.src{color:var(--mu);font-size:13px;margin:0 0 8px;text-align:right}
+.pn{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:20px;margin-top:20px}
+.pn h2{font-size:20px;font-weight:700}
+.hint{color:var(--mu);font-size:13px;margin:2px 0 14px}
+.kp{display:grid;grid-template-columns:repeat(4,1fr)}
+.kp>div{padding:0 18px;border-left:1px solid var(--ln)}
+.kp>div:first-child{padding-left:0;border:0}
+.kp b{display:block;font:800 clamp(28px,4vw,40px)/1.1 "Bricolage Grotesque",system-ui,sans-serif}
+.kp span{color:var(--mu);font-size:13px}
+.bar{display:flex;height:14px;border-radius:3px;overflow:hidden;margin-top:20px;gap:2px}
+.bar i{display:block}
+.lg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mu);margin-top:8px}
+.lg u{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.g2>.pn{min-width:0}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--mu);font:11px "Public Sans",system-ui,sans-serif}
+.tip{min-height:22px;font-size:13px;color:var(--mu)}
+.row{display:grid;grid-template-columns:132px 1fr 92px;gap:10px;align-items:center;padding:7px 0;font-size:14px;border-top:1px solid var(--ln)}
+.row:first-of-type{border-top:0}
+.trk{position:relative;height:10px;background:var(--bg);border-radius:3px}
+.trk i{position:absolute;top:0;height:100%}
+.trk.c:after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mu)}
+.row em{font-style:normal;font-weight:600;text-align:right;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline}
+.chip{font-weight:600}
+.rec{border-left:4px solid var(--ac);padding:2px 0 2px 14px;margin:0 0 14px}
+.rec strong{font:700 15px "Bricolage Grotesque",system-ui,sans-serif}
+.rec p{margin:2px 0 0;color:var(--mu)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--acs);color:var(--ac);margin-right:8px}
+.m{padding:12px 0;border-top:1px solid var(--ln)}
+.m:first-child{border-top:0}
+.m small{color:var(--mu);display:block}
+.pill{font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid currentColor;margin-right:6px}
+textarea{width:100%;min-height:96px;resize:vertical;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:10px;font:inherit;color:var(--ink)}
+.go{font:inherit;background:var(--ac);color:var(--sf);border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer;margin-top:10px}
+footer{color:var(--mu);font-size:13px;margin-top:28px}
+@media (max-width:760px){.kp{grid-template-columns:1fr 1fr;gap:18px 0}.kp>div:nth-child(3){border:0;padding-left:0}.g2{display:block}.row{grid-template-columns:104px 1fr 80px}.src{text-align:left}}
+.hd{background:#17203D;color:#fff;border-radius:12px;padding:20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd h1{font-size:clamp(24px,4vw,32px);line-height:1.15}.hd p{margin:4px 0 0;color:#C5CBE0;font-size:13px}
+.hd .seg{flex-wrap:wrap}.src{margin-top:10px}
+.kp{grid-template-columns:repeat(5,1fr);gap:12px;margin-top:8px}
+.kp>div,.kp>div:first-child,.kp>div:nth-child(3){background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:14px}
+.kp>div.net{background:#0F7F69;border-color:#0F7F69;color:#fff}.kp>div.net span{color:#fff}
+.kp span{display:block}
+.g3{display:grid;grid-template-columns:2fr 1fr;gap:0 20px}.g3>.pn{min-width:0}
+.dn{max-width:220px;margin:0 auto}.dn text.big{fill:var(--ink);font-size:30px;font-weight:700}
+.ex{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:14px}
+@media (max-width:760px){.kp{grid-template-columns:1fr 1fr;gap:10px}.kp>div.net{grid-column:1/-1}.g3{display:block}}
+:root{--bg:#F4F7FF;--sf:#FFF;--ink:#14213D;--mu:#56617F;--ln:#E1E7F5;--pos:#00A878;--neu:#A7B1C9;--neg:#F0436B;--ac:#4F46E5;--acs:#ECEBFD}
+.hd{background:linear-gradient(120deg,#4F46E5,#0891B2);border-radius:18px;padding:26px}.hd p{color:#fff}
+.hd .seg{background:#fff;border:0;border-radius:10px}.hd .seg button[aria-pressed="true"]{background:#14213D;color:#fff}
+.pn{border-radius:16px;box-shadow:0 6px 20px rgba(79,70,229,.07)}
+.kp>div,.kp>div:first-child,.kp>div:nth-child(3){border-radius:16px;border-top:5px solid var(--c,#4F46E5)}
+.kp>div:nth-child(2){--c:#00A878}.kp>div:nth-child(3){--c:#F0436B}.kp>div:nth-child(4){--c:#F59E0B}
+.kp>div b{color:var(--c,#4F46E5)}
+.kp>div.net{background:linear-gradient(135deg,#047857,#0F766E);border:0}.kp>div.net b{color:#fff}
+.pn h2{color:#312E81}
+
+.logo{display:flex;gap:14px;align-items:center}
+select,input{font:inherit;padding:8px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--ink);max-width:100%}
+.scr{max-height:420px;overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 6px;border-top:1px solid var(--ln);vertical-align:top;overflow-wrap:anywhere}
+.box{position:relative;height:260px}.tools{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.kp>div:nth-child(3){--c:#64748B}.kp>div:nth-child(4){--c:#F0436B}
+</style>
+</head>
+<body>
+<div class="w">
+<header class="hd">
+ <div class="logo"><svg width="48" height="48" viewBox="0 0 24 24" style="width:48px;height:48px" role="img" aria-label="Logo SBCSA"><path d="M3 3h18v14H10l-5 4v-4H3z" fill="#fff"/><path d="M7 13v-3M12 13V7M17 13V9" stroke="#4F46E5" stroke-width="2.6" stroke-linecap="round"/></svg>
+ <div><h1>SBCSA</h1><p>Strategi Brand Communication Sentimen Analisis</p><p>Suara konsumen, dasar strategi brand.</p></div></div>
+ <select id="brand" aria-label="Pilih brand"></select>
+</header>
+<p class="src" id="info">Memuat data.csv…</p>
+<section class="pn" id="up" hidden><h2>data.csv gagal dimuat</h2><p class="hint">Pilih file CSV secara manual.</p><input type="file" id="file" accept=".csv"></section>
+<div class="kp" id="kp"></div>
+<div class="g3">
+ <section class="pn"><h2>Tren sentimen harian</h2><p class="hint">Jumlah komentar per tanggal.</p><div class="box"><canvas id="tren"></canvas></div></section>
+ <section class="pn"><h2>Komposisi sentimen</h2><p class="hint">Jumlah komentar.</p><div class="box"><canvas id="donat"></canvas></div></section>
+</div>
+<div class="g2">
+ <section class="pn"><h2>10 kata terbanyak</h2><p class="hint">Frekuensi kata, tanpa kata umum.</p><div class="box"><canvas id="kata"></canvas></div></section>
+ <section class="pn"><h2>Uji teks dan negasi</h2><textarea id="tx" aria-label="Teks uji">rotinya tidak enak</textarea><button class="go" id="uji">Analisis teks</button><p id="hasil"></p><p class="hint" id="contoh"></p></section>
+</div>
+<section class="pn"><h2>Perbandingan platform</h2><p class="hint">Persentase sentimen TikTok dan Instagram, mengikuti pilihan brand.</p><div class="box"><canvas id="plat"></canvas></div><p id="platTeks"></p>
+<p class="hint">Kemungkinan penyebab beda: format dan audiens tiap platform, jenis unggahan yang dipilih (promo, ulasan, tutorial), serta akun pengunggah. Batas perbandingan: jumlah data Instagram jauh lebih sedikit, videonya berbeda, rentang tanggalnya tidak sama, dan komentar Exsport Bags serta Wardah hanya sebagian komentar terbaru. Jadi ini indikasi, bukan kesimpulan pasti.</p></section>
+<section class="pn"><h2>Narasi per bulan</h2><div id="narasi"></div></section>
+<section class="pn"><h2>Tabel komentar</h2>
+ <div class="tools"><select id="filter" aria-label="Filter sentimen"><option value="">Semua sentimen</option><option>positif</option><option>netral</option><option>negatif</option></select><input id="cari" placeholder="Cari komentar" aria-label="Cari komentar"></div>
+ <p class="hint" id="jml"></p>
+ <div class="scr"><table><thead><tr><th>Tanggal</th><th>Brand</th><th>Platform</th><th>Komentar</th><th>Sentimen</th><th>Suka</th><th>Tautan</th></tr></thead><tbody id="isi"></tbody></table></div></section>
+<footer>Sumber: komentar TikTok (diambil 26 Desember 2026) dan Instagram (diambil 27 Desember 2026 sampai 1 Januari 2027) dengan Apify. Sentimen dihitung dengan kamus kata: skor di atas 0 positif, di bawah 0 negatif, sama dengan 0 netral. Keterbatasan: sarkasme, emoji, bahasa daerah, Melayu, dan Inggris bisa salah terbaca; sebagian komentar berupa pertanyaan; video jualan atau affiliate bisa menaikkan sentimen positif; jumlah komentar tiap brand tidak sama.</footer>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+// Kamus sentimen (termasuk slang)
+const POS=new Set("bagus bgus baik enak enk mantap mantep mantul keren cakep cantik cantiknya lucu gemes suka senang seneng puas cinta love best top juara favorit kesukaan rekomen rekomendasi recommend recomend worthit worth murah hemat awet kuat tahan nyaman aman cocok lembut ringan rapi bersih wangi nikmat lezat seger segar asik asyik seru gacor gong cuan untung ramah cepat cepet mudah gampang praktis simpel berkualitas premium asli ori flawless glowing cerah alhamdulillah terimakasih makasih thanks good nice cute comel cool amazing perfect durable andalan ketagihan laris kangen nostalgia bangga beruntung sesuai pas".split(" "));
+const NEG=new Set("jelek buruk mahal kecewa mengecewakan zonk ribet susah sulit lama lambat telat jutek judes sinis galak kasar bohong hoax nipu tipu penipuan rusak sobek putus patah luntur kusam kucel kucle kusut kotor buluk berat keras pahit basi hambar aneh bau gatal gatel panas perih sakit bruntusan beruntusan jerawatan kering lengket longsor crack patchy creasing habis abis soldout kosong gagal salah error ditolak tolak nolak gabisa gaboleh mempersulit persulit males malas kapok nyesel menyesal emosi marah benci kesel lebay monoton kurang rugi parah payah boros kecil".split(" "));
+const NEGASI=new Set("tidak tdk gak ga gk g nggak ngga enggak engga ngak bukan belum blm kurang jangan".split(" "));
+const STOP=new Set("yang yg di ke dari dan atau ini itu ada aku saya gw gue kak kk kakk ka min bang pak mbak ya yaa iya aja sih nih deh dong loh lah kok kan tp tapi sama sm buat untuk kalo kalau klo jadi udah udh dah sudah mau apa gak ga gk tidak nggak bisa juga jg lagi lg banget bgt bangett pake pakai dengan the is it and you for dia kamu nya pas masih masi trs terus lebih cuma sampe sampai dulu sekarang skrg gitu gini punya beli bgtt gimana berapa brp mana".split(" "));
+// Rapikan teks: huruf kecil, buang huruf berulang, gabung frasa
+function token(t){
+ return t.toLowerCase().replace(/([a-z])\1{2,}/g,"$1").replace(/worth[ -]?(it|the price)/g,"worthit").replace(/sold out/g,"soldout")
+  .replace(/\b(ga|gak|gk|nggak|ngga|tidak|tdk) (bisa|boleh)\b/g,"ga$2").replace(/[^a-z0-9\s]/g," ").split(/\s+/).filter(Boolean);
+}
+// Skor: +1 kata positif, -1 kata negatif. Negasi tepat sebelumnya membalik arti
+function nilai(t){
+ const w=token(t);let s=0;const kena=[];
+ w.forEach((x,i)=>{let v=POS.has(x)?1:NEG.has(x)?-1:0;if(!v||(x==="kurang"&&(POS.has(w[i+1])||NEG.has(w[i+1]))))return;
+  if(NEGASI.has(w[i-1])){v=-v;kena.push(w[i-1]+" "+x)}else kena.push(x);s+=v});
+ return{s,kena,label:s>0?"positif":s<0?"negatif":"netral"};
+}
+let DATA=[],CH={};
+const WARNA=["#00A878","#A7B1C9","#F0436B"],LBL=["positif","netral","negatif"];
+const el=(tag,teks,par)=>{const e=document.createElement(tag);e.textContent=teks;if(par)par.appendChild(e);return e};
+const hitung=a=>LBL.map(l=>a.filter(x=>x.k===l).length);
+const persen=(n,t)=>t?(n/t*100).toFixed(1)+"%":"0%";
+function topKata(a,n){const f={};a.forEach(x=>new Set(token(x.teks)).forEach(w=>{if(w.length>2&&!STOP.has(w))f[w]=(f[w]||0)+1}));return Object.entries(f).sort((p,q)=>q[1]-p[1]).slice(0,n)}
+function topPemicu(a,label){const f={};a.filter(x=>x.k===label).forEach(x=>x.kena.forEach(w=>f[w]=(f[w]||0)+1));return Object.entries(f).sort((p,q)=>q[1]-p[1]).slice(0,3).map(p=>p[0]+" ("+p[1]+")").join(", ")||"tidak ada"}
+function grafik(id,cfg){if(CH[id])CH[id].destroy();cfg.options={maintainAspectRatio:false,...cfg.options};CH[id]=new Chart($("#"+id),cfg)}
+function data(rows){
+ DATA=rows.filter(r=>r.teks).map(r=>{const n=nilai(r.teks);return{...r,brand:r.brand||"Tanpa brand",k:n.label,kena:n.kena}});
+ $("#brand").replaceChildren();["Semua brand",...new Set(DATA.map(x=>x.brand))].forEach(b=>el("option",b,$("#brand")));
+ $("#up").hidden=true;tampil();
+}
+function tampil(){
+ const b=$("#brand").value,a=DATA.filter(x=>(b==="Semua brand"||x.brand===b)),n=a.length,[p,u,g]=hitung(a);
+ $("#info").textContent=b+": "+n+" komentar TikTok dan Instagram";
+ $("#kp").replaceChildren();
+ [["Total komentar",n],["Positif",persen(p,n)],["Netral",persen(u,n)],["Negatif",persen(g,n)],["Net sentiment score",n?((p-g)/n*100).toFixed(1):0]].forEach(([j,v],i)=>{const d=el("div","",$("#kp"));if(i===4)d.className="net";el("span",j,d);el("b",v,d)});
+ const tgl=[...new Set(a.map(x=>x.tanggal))].sort();
+ grafik("tren",{type:"line",data:{labels:tgl,datasets:LBL.map((l,i)=>({label:l,borderColor:WARNA[i],backgroundColor:WARNA[i],pointRadius:2,data:tgl.map(t=>a.filter(x=>x.tanggal===t&&x.k===l).length)}))}});
+ grafik("donat",{type:"doughnut",data:{labels:LBL,datasets:[{data:[p,u,g],backgroundColor:WARNA}]}});
+ const top=topKata(a,10);
+ grafik("kata",{type:"bar",data:{labels:top.map(x=>x[0]),datasets:[{label:"komentar",data:top.map(x=>x[1]),backgroundColor:"#4F46E5"}]},options:{indexAxis:"y",plugins:{legend:{display:false}}}});
+ banding(a);narasi(a);tabel();
+}
+// Bandingkan sentimen antar platform dalam persen agar adil
+function banding(a){
+ const pl=["TikTok","Instagram"],d=pl.map(p=>a.filter(x=>x.platform===p));
+ grafik("plat",{type:"bar",data:{labels:pl,datasets:LBL.map((l,i)=>({label:l+" (%)",backgroundColor:WARNA[i],data:d.map(c=>c.length?+(hitung(c)[i]/c.length*100).toFixed(1):0)}))}});
+ $("#platTeks").textContent=d.map((c,i)=>{const[p,,g]=hitung(c);return pl[i]+": "+c.length+" komentar, net sentiment "+(c.length?((p-g)/c.length*100).toFixed(1):"-")}).join(" · ");
+}
+// Narasi tiap bulan dihitung dari data bulan itu
+function narasi(a){
+ const box=$("#narasi");box.replaceChildren();let lalu=null;
+ [...new Set(a.map(x=>x.tanggal.slice(0,7)))].sort().forEach(m=>{
+  const c=a.filter(x=>x.tanggal.startsWith(m)),n=c.length,[p,u,g]=hitung(c),net=(p-g)/n*100,d=el("div","",box);d.className="rec";
+  el("strong",new Date(m+"-01").toLocaleDateString("id-ID",{month:"long",year:"numeric"})+" ("+n+" komentar)",d);
+  el("p","Positif "+persen(p,n)+", netral "+persen(u,n)+", negatif "+persen(g,n)+". Net sentiment "+net.toFixed(1)+(lalu===null?".":", "+(net>=lalu?"naik ":"turun ")+Math.abs(net-lalu).toFixed(1)+" poin dari bulan sebelumnya."),d);
+  el("p","Pendorong positif: "+topPemicu(c,"positif")+". Pendorong negatif: "+topPemicu(c,"negatif")+". Topik ramai: "+topKata(c,4).map(x=>x[0]).join(", ")+".",d);
+  ["positif","negatif"].forEach(l=>{const x=c.filter(y=>y.k===l).sort((q,r)=>r.likes-q.likes)[0];if(x)el("p","Contoh "+l+" ("+x.brand+"): “"+x.teks+"”",d)});
+  el("p","Langkah lanjut: "+(g>p?"tanggapi dulu keluhan soal "+topPemicu(c,"negatif")+".":u/n>.6?"komentar didominasi netral; jawab pertanyaan yang sering muncul dan periksa manual.":"pertahankan hal yang dipuji, sambil memantau keluhan.")+(n<20?" Data bulan ini sedikit, jangan disimpulkan terlalu jauh.":""),d);
+  lalu=net;
+ });
+}
+function tabel(){
+ const b=$("#brand").value,f=$("#filter").value,q=$("#cari").value.toLowerCase();
+ const a=DATA.filter(x=>(b==="Semua brand"||x.brand===b)&&(!f||x.k===f)&&x.teks.toLowerCase().includes(q));
+ $("#jml").textContent=a.length+" baris";$("#isi").replaceChildren();
+ a.forEach(x=>{const tr=el("tr","",$("#isi"));[x.tanggal,x.brand,x.platform,x.teks,x.k,x.likes].forEach(v=>el("td",v,tr));
+  const td=el("td","",tr);if(/^https?:\/\//.test(x.url_video)){const l=el("a","buka",td);l.href=x.url_video;l.target="_blank";l.rel="noopener"}});
+}
+function uji(){const r=nilai($("#tx").value);$("#hasil").textContent="Hasil: "+r.label+" (skor "+r.s+"). Kata terbaca: "+(r.kena.join(", ")||"tidak ada")}
+const baca=(src,unduh)=>Papa.parse(src,{header:true,skipEmptyLines:true,download:unduh,complete:r=>r.meta.fields.includes("teks")?data(r.data):gagal(),error:gagal});
+function gagal(){$("#up").hidden=false;$("#info").textContent="Data belum dimuat."}
+$("#brand").onchange=tampil;$("#filter").onchange=tabel;$("#cari").oninput=tabel;$("#uji").onclick=uji;
+$("#file").onchange=e=>e.target.files[0]&&baca(e.target.files[0],false);
+$("#contoh").textContent="Uji negasi: "+["enak","tidak enak","gak mahal","nggak bagus"].map(t=>"“"+t+"” = "+nilai(t).label).join(" · ");
+uji();baca("data.csv",true);
+</script>
+</body>
+</html>
