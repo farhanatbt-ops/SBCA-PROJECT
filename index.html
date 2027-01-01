@@ -93,7 +93,7 @@ th,td{text-align:left;padding:7px 6px;border-top:1px solid var(--ln);vertical-al
 <header class="hd">
  <div class="logo"><svg width="48" height="48" viewBox="0 0 24 24" style="width:48px;height:48px" role="img" aria-label="Logo SBCSA"><path d="M3 3h18v14H10l-5 4v-4H3z" fill="#fff"/><path d="M7 13v-3M12 13V7M17 13V9" stroke="#4F46E5" stroke-width="2.6" stroke-linecap="round"/></svg>
  <div><h1>SBCSA</h1><p>Strategi Brand Communication Sentimen Analisis</p><p>Suara konsumen, dasar strategi brand.</p></div></div>
- <select id="brand" aria-label="Pilih brand"></select>
+ <div class="tools"><select id="brand" aria-label="Pilih brand"></select><select id="pf" aria-label="Pilih platform"><option value="">Semua platform</option><option value="TikTok">TikTok</option><option value="Instagram">Instagram</option></select></div>
 </header>
 <p class="src" id="info">Memuat data.csv…</p>
 <section class="pn" id="up" hidden><h2>data.csv gagal dimuat</h2><p class="hint">Pilih file CSV secara manual.</p><input type="file" id="file" accept=".csv"></section>
@@ -106,12 +106,14 @@ th,td{text-align:left;padding:7px 6px;border-top:1px solid var(--ln);vertical-al
  <section class="pn"><h2>10 kata terbanyak</h2><p class="hint">Frekuensi kata, tanpa kata umum.</p><div class="box"><canvas id="kata"></canvas></div></section>
  <section class="pn"><h2>Uji teks dan negasi</h2><textarea id="tx" aria-label="Teks uji">rotinya tidak enak</textarea><button class="go" id="uji">Analisis teks</button><p id="hasil"></p><p class="hint" id="contoh"></p></section>
 </div>
+<section class="pn"><h2>Perbandingan platform</h2><p class="hint">Persentase sentimen TikTok dan Instagram, mengikuti pilihan brand.</p><div class="box"><canvas id="plat"></canvas></div><p id="platTeks"></p>
+<p class="hint">Kemungkinan penyebab beda: format dan audiens tiap platform, jenis unggahan yang dipilih (promo, ulasan, tutorial), serta akun pengunggah. Batas perbandingan: jumlah data Instagram jauh lebih sedikit, videonya berbeda, rentang tanggalnya tidak sama, dan komentar Exsport Bags serta Wardah hanya sebagian komentar terbaru. Jadi ini indikasi, bukan kesimpulan pasti.</p></section>
 <section class="pn"><h2>Narasi per bulan</h2><div id="narasi"></div></section>
 <section class="pn"><h2>Tabel komentar</h2>
  <div class="tools"><select id="filter" aria-label="Filter sentimen"><option value="">Semua sentimen</option><option>positif</option><option>netral</option><option>negatif</option></select><input id="cari" placeholder="Cari komentar" aria-label="Cari komentar"></div>
  <p class="hint" id="jml"></p>
- <div class="scr"><table><thead><tr><th>Tanggal</th><th>Brand</th><th>Komentar</th><th>Sentimen</th><th>Suka</th><th>Video</th></tr></thead><tbody id="isi"></tbody></table></div></section>
-<footer>Sumber: komentar video TikTok, diambil 26 Desember 2026 dengan Apify TikTok Comments Scraper. Sentimen dihitung dengan kamus kata: skor di atas 0 positif, di bawah 0 negatif, sama dengan 0 netral. Keterbatasan: sarkasme, emoji, bahasa daerah, Melayu, dan Inggris bisa salah terbaca; sebagian komentar berupa pertanyaan; video jualan atau affiliate bisa menaikkan sentimen positif; jumlah komentar tiap brand tidak sama.</footer>
+ <div class="scr"><table><thead><tr><th>Tanggal</th><th>Brand</th><th>Platform</th><th>Komentar</th><th>Sentimen</th><th>Suka</th><th>Tautan</th></tr></thead><tbody id="isi"></tbody></table></div></section>
+<footer>Sumber: komentar TikTok (diambil 26 Desember 2026) dan Instagram (diambil 27 Desember 2026 sampai 1 Januari 2027) dengan Apify. Sentimen dihitung dengan kamus kata: skor di atas 0 positif, di bawah 0 negatif, sama dengan 0 netral. Keterbatasan: sarkasme, emoji, bahasa daerah, Melayu, dan Inggris bisa salah terbaca; sebagian komentar berupa pertanyaan; video jualan atau affiliate bisa menaikkan sentimen positif; jumlah komentar tiap brand tidak sama.</footer>
 </div>
 <script>
 const $=s=>document.querySelector(s);
@@ -133,6 +135,7 @@ function nilai(t){
  return{s,kena,label:s>0?"positif":s<0?"negatif":"netral"};
 }
 let DATA=[],CH={};
+const cocokPf=x=>!$("#pf").value||x.platform===$("#pf").value;
 const WARNA=["#00A878","#A7B1C9","#F0436B"],LBL=["positif","netral","negatif"];
 const el=(tag,teks,par)=>{const e=document.createElement(tag);e.textContent=teks;if(par)par.appendChild(e);return e};
 const hitung=a=>LBL.map(l=>a.filter(x=>x.k===l).length);
@@ -146,8 +149,8 @@ function data(rows){
  $("#up").hidden=true;tampil();
 }
 function tampil(){
- const b=$("#brand").value,a=DATA.filter(x=>(b==="Semua brand"||x.brand===b)),n=a.length,[p,u,g]=hitung(a);
- $("#info").textContent=b+": "+n+" komentar TikTok";
+ const b=$("#brand").value,semua=DATA.filter(x=>b==="Semua brand"||x.brand===b),a=semua.filter(cocokPf),n=a.length,[p,u,g]=hitung(a);
+ $("#info").textContent=b+": "+n+" komentar ("+($("#pf").value||"TikTok dan Instagram")+")";
  $("#kp").replaceChildren();
  [["Total komentar",n],["Positif",persen(p,n)],["Netral",persen(u,n)],["Negatif",persen(g,n)],["Net sentiment score",n?((p-g)/n*100).toFixed(1):0]].forEach(([j,v],i)=>{const d=el("div","",$("#kp"));if(i===4)d.className="net";el("span",j,d);el("b",v,d)});
  const tgl=[...new Set(a.map(x=>x.tanggal))].sort();
@@ -155,7 +158,13 @@ function tampil(){
  grafik("donat",{type:"doughnut",data:{labels:LBL,datasets:[{data:[p,u,g],backgroundColor:WARNA}]}});
  const top=topKata(a,10);
  grafik("kata",{type:"bar",data:{labels:top.map(x=>x[0]),datasets:[{label:"komentar",data:top.map(x=>x[1]),backgroundColor:"#4F46E5"}]},options:{indexAxis:"y",plugins:{legend:{display:false}}}});
- narasi(a);tabel();
+ banding(semua);narasi(a);tabel();
+}
+// Bandingkan sentimen antar platform dalam persen agar adil
+function banding(a){
+ const pl=["TikTok","Instagram"],d=pl.map(p=>a.filter(x=>x.platform===p));
+ grafik("plat",{type:"bar",data:{labels:pl,datasets:LBL.map((l,i)=>({label:l+" (%)",backgroundColor:WARNA[i],data:d.map(c=>c.length?+(hitung(c)[i]/c.length*100).toFixed(1):0)}))}});
+ $("#platTeks").textContent=d.map((c,i)=>{const[p,,g]=hitung(c);return pl[i]+": "+c.length+" komentar, net sentiment "+(c.length?((p-g)/c.length*100).toFixed(1):"-")}).join(" · ");
 }
 // Narasi tiap bulan dihitung dari data bulan itu
 function narasi(a){
@@ -172,15 +181,15 @@ function narasi(a){
 }
 function tabel(){
  const b=$("#brand").value,f=$("#filter").value,q=$("#cari").value.toLowerCase();
- const a=DATA.filter(x=>(b==="Semua brand"||x.brand===b)&&(!f||x.k===f)&&x.teks.toLowerCase().includes(q));
+ const a=DATA.filter(x=>(b==="Semua brand"||x.brand===b)&&cocokPf(x)&&(!f||x.k===f)&&x.teks.toLowerCase().includes(q));
  $("#jml").textContent=a.length+" baris";$("#isi").replaceChildren();
- a.forEach(x=>{const tr=el("tr","",$("#isi"));[x.tanggal,x.brand,x.teks,x.k,x.likes].forEach(v=>el("td",v,tr));
+ a.forEach(x=>{const tr=el("tr","",$("#isi"));[x.tanggal,x.brand,x.platform,x.teks,x.k,x.likes].forEach(v=>el("td",v,tr));
   const td=el("td","",tr);if(/^https?:\/\//.test(x.url_video)){const l=el("a","buka",td);l.href=x.url_video;l.target="_blank";l.rel="noopener"}});
 }
 function uji(){const r=nilai($("#tx").value);$("#hasil").textContent="Hasil: "+r.label+" (skor "+r.s+"). Kata terbaca: "+(r.kena.join(", ")||"tidak ada")}
 const baca=(src,unduh)=>Papa.parse(src,{header:true,skipEmptyLines:true,download:unduh,complete:r=>r.meta.fields.includes("teks")?data(r.data):gagal(),error:gagal});
 function gagal(){$("#up").hidden=false;$("#info").textContent="Data belum dimuat."}
-$("#brand").onchange=tampil;$("#filter").onchange=tabel;$("#cari").oninput=tabel;$("#uji").onclick=uji;
+$("#brand").onchange=tampil;$("#pf").onchange=tampil;$("#filter").onchange=tabel;$("#cari").oninput=tabel;$("#uji").onclick=uji;
 $("#file").onchange=e=>e.target.files[0]&&baca(e.target.files[0],false);
 $("#contoh").textContent="Uji negasi: "+["enak","tidak enak","gak mahal","nggak bagus"].map(t=>"“"+t+"” = "+nilai(t).label).join(" · ");
 uji();baca("data.csv",true);
